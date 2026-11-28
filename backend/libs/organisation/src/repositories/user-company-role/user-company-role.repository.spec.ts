@@ -15,6 +15,7 @@
  */
 
 import { Test } from '@nestjs/testing';
+import { startOfIndianDay } from '@libs/common';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { OrganisationModule } from '../../module';
 import { UserCompanyRoleRepository } from './contract';
@@ -204,7 +205,7 @@ describe('ST-ADM01-003-BE-05 UserCompanyRoleRepository.replaceForUser', () => {
     expect(ended.validTo!.getTime()).toBeLessThan(Date.now());
     expect(after.find((r) => r.roleId === roleIds[2])).toBeUndefined();
     expect(after.find((r) => r.roleId === roleIds[3])).toMatchObject({ companyCode: 'IPLFB', validTo: null, assignedBy: '10001' });
-    const today = await repo.listByUser(userId, 'IPL', new Date());
+    const today = await repo.listByUser(userId, 'IPL', startOfIndianDay());
     expect(today.map((g) => g.roleId)).toEqual([roleIds[0]]);
   });
 

@@ -31,6 +31,7 @@ import { usePermissionMatrix } from '../../hooks/usePermissionMatrix';
 import type { CellChange } from '../../types/permission.types';
 import { PermissionMatrix } from '../PermissionMatrix';
 import { ReviewChangesPanel } from '../ReviewChangesPanel';
+import { ROUTES } from '@/constants/addressMap';
 
 const MAX_REVIEW = 200;
 type Notice = { kind: 'saved'; count: number } | { kind: 'stale' } | { kind: 'too-many' } | null;
@@ -71,7 +72,7 @@ export function PermissionManagementPage() {
             <HfIcon name="download" />
             Export to Excel
           </Link>
-          <Link href="/roles/new" className={hf('btn btn-primary')}>
+          <Link href={ROUTES.roleNew} className={hf('btn btn-primary')}>
             <HfIcon name="plus" />
             Add role
           </Link>

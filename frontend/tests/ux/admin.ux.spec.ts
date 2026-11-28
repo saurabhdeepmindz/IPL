@@ -232,25 +232,25 @@ const SCREENS: UxScreen[] = [
   {
     id: 'UX-ADM-01-user-list',
     hf: { file: '02-Admin/HF-ADM-01-user-management.html' },
-    app: { url: '/users', prepare: mockUsersApi, steps: (p) => p.getByTestId('users-table').waitFor() },
+    app: { url: '/users/usermanagement', prepare: mockUsersApi, steps: (p) => p.getByTestId('users-table').waitFor() },
     mask: [...MASK_SHELL, '#fCo,[aria-label="Company"]'],
   },
   {
     id: 'UX-ADM-02-role-list',
     hf: { file: '02-Admin/HF-ADM-02-role-management.html' },
-    app: { url: '/roles', prepare: mockRolesApi, steps: (p) => p.getByTestId('roles-table').waitFor() },
+    app: { url: '/users/rolemanagement', prepare: mockRolesApi, steps: (p) => p.getByTestId('roles-table').waitFor() },
     mask: MASK_SHELL,
   },
   {
     id: 'UX-ADM-02-role-form',
     hf: { file: '02-Admin/HF-ADM-02-role-management.html', suffix: '#new' },
-    app: { url: '/roles/new', prepare: async (p, c) => { await mockRoleFormApi(p, c); }, steps: (p) => p.getByTestId('roles-switches').waitFor() },
+    app: { url: '/users/rolemanagement/new', prepare: async (p, c) => { await mockRoleFormApi(p, c); }, steps: (p) => p.getByTestId('roles-switches').waitFor() },
     mask: MASK_SHELL,
   },
   {
     id: 'UX-ADM-02-role-view',
     hf: { file: '02-Admin/HF-ADM-02-role-management.html', suffix: '#view/processor' },
-    app: { url: '/roles/r1', prepare: mockRoleViewApi, steps: (p) => p.getByTestId('roles-users-table').waitFor() },
+    app: { url: '/users/rolemanagement/r1', prepare: mockRoleViewApi, steps: (p) => p.getByTestId('roles-users-table').waitFor() },
     // The "Remove" buttons of the design (unassign from this screen) are not in the stories (UX-ACC-05 · Role details, users table): the action column is painted grey.
     // The role name in the breadcrumb comes from the loaded role (the page passes a fixed label today): painted grey.
     mask: [...MASK_SHELL, '#uTbl td.act,#uTbl th.act,.hf-tbl td.hf-act,.hf-tbl th.hf-act', '.crumbs .cur,.hf-crumbs .hf-cur'],
@@ -259,7 +259,7 @@ const SCREENS: UxScreen[] = [
     id: 'UX-ADM-05-import-step1',
     hf: { file: '02-Admin/HF-ADM-05-excel-import.html', suffix: '#users' },
     app: {
-      url: '/users/import',
+      url: '/users/usermanagement/import',
       prepare: async (page, context) => {
         await signedIn(page, context);
         await page.route('**/masters/departments', (r) => r.fulfill(json({ data: { items: [{ id: 'd1', code: 'IT', name: 'IT' }] } })));
@@ -275,7 +275,7 @@ const SCREENS: UxScreen[] = [
   {
     id: 'UX-ADM-01-user-form-new',
     hf: { file: '02-Admin/HF-ADM-01-user-management.html', suffix: '#new' },
-    app: { url: '/users/new', prepare: mockUserFormApi, steps: (p) => p.getByTestId('user-form').waitFor() },
+    app: { url: '/users/usermanagement/new', prepare: mockUserFormApi, steps: (p) => p.getByTestId('user-form').waitFor() },
     // UX-ACC-14 · Add user form, Organisation (HF-ADM-01 #new): the design has a Sub-department list; no master or API has it, so the field is not shown and the grid is painted grey.
     // UX-ACC-15 · Add user form, Company access table (HF-ADM-01 #new): the design starts with company 1000 chosen and dates typed as text; the application starts empty and uses date pickers: the company row is painted grey.
     mask: [...MASK_SHELL, '.form-sec:has(#f-dept) .form-grid,.hf-form-sec:has(#f-dept) .hf-form-grid', '.co-tbl tbody tr,.hf-co-tbl tbody tr'],
@@ -283,13 +283,13 @@ const SCREENS: UxScreen[] = [
   {
     id: 'UX-ADM-01-user-view',
     hf: { file: '02-Admin/HF-ADM-01-user-management.html', suffix: '#view/10002' },
-    app: { url: '/users/10002', prepare: async (p, c) => { const code = await mockUserViewApi(p, c); if (code !== '10002') throw new Error(`first HF user is ${code}`); }, steps: (p) => p.getByTestId('user-overview').waitFor() },
+    app: { url: '/users/usermanagement/10002', prepare: async (p, c) => { const code = await mockUserViewApi(p, c); if (code !== '10002') throw new Error(`first HF user is ${code}`); }, steps: (p) => p.getByTestId('user-overview').waitFor() },
     mask: [...MASK_SHELL, '.crumbs .cur,.hf-crumbs .hf-cur'],
   },
   {
     id: 'UX-ADM-03-permission-matrix',
     hf: { file: '02-Admin/HF-ADM-03-permission-management.html' },
-    app: { url: '/permissions', prepare: mockMatrixApi, steps: (p) => p.getByTestId('permission-matrix').waitFor() },
+    app: { url: '/users/permissionmanagement', prepare: mockMatrixApi, steps: (p) => p.getByTestId('permission-matrix').waitFor() },
     mask: MASK_SHELL,
   },
 ];

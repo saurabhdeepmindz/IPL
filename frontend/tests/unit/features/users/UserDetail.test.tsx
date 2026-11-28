@@ -28,7 +28,7 @@ import { deactivateUser, getUser } from '@/features/users/services/users.service
 import type { UserDetails } from '@/features/users/types/user.types';
 import { ApiError } from '@/lib/errors';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/20001', useSearchParams: () => new URLSearchParams('') }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/usermanagement/20001', useSearchParams: () => new URLSearchParams('') }));
 vi.mock('@/features/users/services/users.service', async (original) => ({ ...(await original<typeof UsersService>()), getUser: vi.fn(), deactivateUser: vi.fn() }));
 
 const user = (over: Partial<UserDetails> = {}): UserDetails => ({
@@ -121,7 +121,7 @@ describe('US-ADM01-006 user details (J01, J02 and supporting)', () => {
   it('shows the header and the three tabs', async () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Anil Kumar' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Edit user' })).toHaveAttribute('href', '/users/20001/edit');
+    expect(screen.getByRole('link', { name: 'Edit user' })).toHaveAttribute('href', '/users/usermanagement/20001/edit');
     expect(screen.getByText('anil@example.invalid')).toBeInTheDocument();
     expect(screen.getAllByText('Information Technology').length).toBeGreaterThan(0);
     expect(screen.getByText(/10012/)).toBeInTheDocument();
@@ -167,7 +167,7 @@ describe('US-ADM01-006 user details (J01, J02 and supporting)', () => {
     vi.mocked(getUser).mockRejectedValue(new ApiError(404, 'USER_NOT_FOUND', 'No such user'));
     renderPage();
     expect(await screen.findByText('This user was not found')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to the list' })).toHaveAttribute('href', '/users');
+    expect(screen.getByRole('link', { name: 'Back to the list' })).toHaveAttribute('href', '/users/usermanagement');
   });
 
   /**

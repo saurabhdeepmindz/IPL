@@ -40,12 +40,14 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push, replace }), usePat
 const profile = {
   employeeCode: '10002',
   name: 'A. Kumar',
-  companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'] }],
+  department: 'Information Technology',
+  designation: 'Senior Manager',
+  companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } }],
   financialYears: [{ label: '2026-27', current: true }, { label: '2025-26', current: false }, { label: '2024-25', current: false }],
   context: null,
   helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false },
 };
-const TWO = { ...profile, companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'] }, { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Initiator', 'Processor'] }] };
+const TWO = { ...profile, companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } }, { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } }] };
 const config = { data: { data: { ssoAvailable: true, idpMode: 'saml', helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false } } } };
 const chosen = { context: { companyCode: '1000', financialYear: '2026-27' }, landing: { role: 'ADMINISTRATOR', route: '/dashboard' }, accessToken: 'new-token', expiresIn: 900 };
 
@@ -80,6 +82,7 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     await user.selectOptions(select, '2000');
     expect(within(screen.getByTestId('choose-roles')).getByText('Your roles in IPL Subsidiary (illustrative)')).toBeInTheDocument();
     expect(screen.getByTestId('choose-roles')).toHaveTextContent('Initiator, Processor');
+    expect(screen.getByTestId('choose-roles')).toHaveTextContent('Start in: Processor Dashboard.');
     first.unmount();
     vi.spyOn(api, 'get').mockResolvedValue({ data: { data: profile } });
     render(<ChooseCompanyPage />, { wrapper: wrapperOf(client()) });
@@ -87,7 +90,7 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     expect([...one.options].map((o) => o.textContent)).toEqual(['Indian Potash Limited · 1000']);
     expect(one.value).toBe('1000');
     expect(screen.getByText('You have access to one company.')).toBeInTheDocument();
-    expect(screen.getByTestId('choose-roles')).toHaveTextContent('Administrator');
+    expect(screen.getByTestId('choose-roles')).toHaveTextContent('Administrator · opens Admin Dashboard');
   });
 
   /** @tc TC-LGN03-003-J02 @story US-LGN03-003 @ac AC-US-LGN03-003-02 @subtask ST-LGN03-003-FE-02 In plain words: the current financial year is selected when the page opens and the user can change it. */
@@ -116,7 +119,7 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     await user.selectOptions(screen.getByTestId('choose-fy'), '2025-26');
     await user.click(screen.getByTestId('choose-go'));
     await waitFor(() => expect(put).toHaveBeenCalledWith('/me/context', { companyCode: '1000', financialYear: '2025-26' }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/landing/opening'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/choose-work/opening'));
   });
 
   /** @story US-LGN03-003 @ac AC-US-LGN03-003-03 @subtask ST-LGN03-003-FE-02 In plain words: supporting test. A refused choice (403) shows a plain message, keeps the form and reloads the list. */
@@ -139,12 +142,23 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/no-company-access'));
   });
 
+  /** @story US-LGN03-003 @ac AC-US-LGN03-003-01 @subtask ST-LGN03-003-FE-02 In plain words: supporting test (UX-LGN-13). With no department or designation the line holds the employee code only, and with only one of them that one is shown. */
+  it('shows the employee code alone, or with whatever of department and designation the profile has', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { data: { ...profile, department: null, designation: null } } });
+    const first = render(<ChooseCompanyPage />, { wrapper: wrapperOf(client()) });
+    expect(await screen.findByText('Employee code 10002')).toBeInTheDocument();
+    first.unmount();
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { data: { ...profile, designation: null } } });
+    render(<ChooseCompanyPage />, { wrapper: wrapperOf(client()) });
+    expect(await screen.findByText('Employee code 10002 · Information Technology')).toBeInTheDocument();
+  });
+
   /** @story US-LGN03-003 @ac AC-US-LGN03-003-01 @subtask ST-LGN03-003-FE-02 In plain words: supporting test. The page shows the name and employee code and the sign-out link, and the tick box "Start with this company and year next time" is ticked (UX-LGN-16). */
   it('shows who is signed in and a ticked next-time box', async () => {
     vi.spyOn(api, 'get').mockResolvedValue({ data: { data: profile } });
     render(<ChooseCompanyPage />, { wrapper: wrapperOf(client()) });
     expect(await screen.findByText('A. Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Employee code 10002')).toBeInTheDocument();
+    expect(screen.getByText('Employee code 10002 · Information Technology · Senior Manager')).toBeInTheDocument();
     expect(screen.getByText('Not you? Sign out')).toBeInTheDocument();
     expect(screen.getByTestId('choose-rem')).toBeChecked();
   });
@@ -162,7 +176,7 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     expect(useSessionStore.getState().user).toMatchObject({ companyCode: '1000', financialYear: '2026-27' });
     expect(useSessionStore.getState().landing).toEqual({ role: 'ADMINISTRATOR', route: '/dashboard' });
     expect(invalidate).toHaveBeenCalled();
-    expect(push).toHaveBeenCalledWith('/landing/opening');
+    expect(push).toHaveBeenCalledWith('/choose-work/opening');
   });
 
   /** @story US-LGN03-003 @ac AC-US-LGN03-003-01 @subtask ST-LGN03-003-FE-01 In plain words: supporting test. The profile call reads GET /me and gives the data part; the hook gives the same data. */
@@ -201,7 +215,7 @@ describe('User chooses company and financial year (US-LGN03-003)', () => {
     const put = vi.spyOn(api, 'put').mockResolvedValue({ data: { data: chosen } });
     render(<ChooseCompanyPage />, { wrapper: wrapperOf(client()) });
     await waitFor(() => expect(put).toHaveBeenCalledWith('/me/context', { companyCode: '2000', financialYear: '2025-26' }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/landing/opening'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/choose-work/opening'));
   });
 
   /** @story US-LGN03-006 @ac AC-US-LGN03-006-01 @subtask ST-LGN03-006-FE-02 In plain words: supporting test. A remembered company the user no longer has (or a year that is no longer in the list) is not used and is forgotten; the page opens as usual. */

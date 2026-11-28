@@ -57,6 +57,8 @@ export class MeProfileTransformer {
     return {
       employeeCode: input.user.employeeCode,
       name: input.user.fullName,
+      department: input.user.department,
+      designation: input.user.designation,
       companies: input.companies,
       financialYears: input.years,
       context: input.context,

@@ -32,6 +32,7 @@ import { AssignUsersDialog } from '../AssignUsersDialog';
 import { DeactivateRoleDialog } from '../DeactivateRoleDialog';
 import { RoleAllowsPanel } from '../RoleAllowsPanel';
 import { RoleUsersTable } from '../RoleUsersTable';
+import { ROUTES } from '@/constants/addressMap';
 
 interface RoleDetailPageProps {
   roleId: string;
@@ -75,7 +76,7 @@ export function RoleDetailPage({ roleId }: RoleDetailPageProps) {
         </div>
         {!locked && (
           <div className={hf('page-actions')}>
-            <Link href={`/roles/${role.roleId}/edit`} className={hf('btn btn-outline')}>
+            <Link href={ROUTES.roleEdit(role.roleId)} className={hf('btn btn-outline')}>
               <HfIcon name="edit" size="sm" />
               Edit role
             </Link>

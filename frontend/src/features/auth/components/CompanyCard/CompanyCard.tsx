@@ -23,6 +23,7 @@
 import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
 import type { MeCompany } from '../../types/me.types';
+import { dashboardName } from '../../utils/landing.map';
 
 /**
  * CompanyCard.
@@ -47,6 +48,17 @@ export function CompanyCard({ company }: { company: MeCompany }) {
       <div>
         <b>Your roles in {company.name}</b>
         {company.roles.join(', ')}
+        {company.roles.length > 1 ? (
+          <>
+            <br />
+            Start in: <b>{dashboardName(company.landing.route)}</b>.
+          </>
+        ) : (
+          <>
+            {' '}
+            · opens <b>{dashboardName(company.landing.route)}</b>
+          </>
+        )}
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ThreeSteps: Story = {
-  args: { items: [{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: '/roles' }, { label: 'Edit role' }] },
+  args: { items: [{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: '/users/rolemanagement' }, { label: 'Edit role' }] },
   play: async ({ canvasElement }) => {
     const nav = within(canvasElement).getByRole('navigation', { name: 'Breadcrumb' });
     await expect(within(nav).getAllByRole('link')).toHaveLength(2);

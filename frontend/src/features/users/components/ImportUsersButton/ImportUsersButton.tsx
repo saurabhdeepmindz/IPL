@@ -22,6 +22,7 @@
 import Link from 'next/link';
 import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * ImportUsersButton.
@@ -30,7 +31,7 @@ import { HfIcon } from '@/hf/HfIcon';
  */
 export function ImportUsersButton() {
   return (
-    <Link href="/users/import" className={hf('btn btn-outline')}>
+    <Link href={ROUTES.userImport} className={hf('btn btn-outline')}>
       <HfIcon name="upload" />
       Import users
     </Link>

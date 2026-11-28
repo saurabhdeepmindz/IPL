@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/roles/[roleId]/edit`. In plain words: thin; shows RoleForm in the shell.
+ * Route `/users/rolemanagement/[roleId]/edit`. In plain words: thin; shows RoleForm in the shell.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -20,6 +20,7 @@
 import { Suspense } from 'react';
 import { RoleEditRoute } from '@/features/roles/components/RoleEditRoute';
 import { AdminShell } from '@/components/layout/AdminShell';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with its breadcrumb around RoleForm.
@@ -40,7 +41,7 @@ import { AdminShell } from '@/components/layout/AdminShell';
  */
 export default function Page({ params }: { params: Promise<{ roleId: string }> }) {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: '/roles' }, { label: 'Edit role' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: ROUTES.roleList }, { label: 'Edit role' }]}>
       <Suspense fallback={<p role="status">Loading…</p>}>
         <RoleEditRoute params={params} />
       </Suspense>

@@ -31,7 +31,7 @@ async function signIn(page: Page) {
   await page.getByLabel(/Employee code/).fill('10001');
   await page.getByLabel(/Company/).fill('IPL');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/roles');
+  await page.waitForURL('**/users/rolemanagement');
   await expect(page.getByRole('heading', { name: 'Role Management' })).toBeVisible();
   await expect(page.getByTestId('roles-table')).toBeVisible();
 }
@@ -107,7 +107,7 @@ test.describe('Roles journeys (story 012)', () => {
     await page.getByRole('textbox', { name: /^Reason/ }).fill('New role from the journey');
     await shot(page, 'E02', 'reason');
     await page.getByTestId('reason-confirm').click();
-    await page.waitForURL('**/roles');
+    await page.waitForURL('**/users/rolemanagement');
     await page.getByLabel('Search roles').fill(name);
     await expect(page.getByRole('row', { name: new RegExp(name) })).toBeVisible();
     await shot(page, 'E02', 'in-list');

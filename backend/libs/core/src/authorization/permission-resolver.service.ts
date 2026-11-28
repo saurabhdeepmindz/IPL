@@ -17,6 +17,7 @@
  */
 
 import { Injectable } from '@nestjs/common';
+import { startOfIndianDay } from '@libs/common';
 import { DataScope, RoleStatus } from '@libs/database';
 import { UserCompanyRoleRepository } from '@libs/organisation';
 import { RolePermissionRepository } from '@libs/roles-and-permissions';
@@ -94,7 +95,7 @@ export class PermissionResolver {
     const cacheKey = userRolesKey(user.userId, user.companyCode);
     const cached = await this.cache.get<string[]>(cacheKey);
     if (cached) return cached;
-    const today = new Date();
+    const today = startOfIndianDay();
     const rows = await this.userRoles.listByUser(user.userId, user.companyCode, today);
     const roleIds = rows
       .filter((r) => r.roleStatus === RoleStatus.ACTIVE && (r.validTo === null || r.validTo >= today))

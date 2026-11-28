@@ -34,7 +34,7 @@ async function signIn(page: Page) {
   await page.getByLabel(/Employee code/).filter({ visible: true }).fill('10001');
   await page.getByLabel(/Company/).filter({ visible: true }).fill('IPL');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/roles');
+  await page.waitForURL('**/users/rolemanagement');
   await expect(page.getByTestId('roles-table')).toBeVisible();
 }
 
@@ -88,7 +88,7 @@ test.describe('Workflow AD-03: roles and permissions', () => {
     await page.getByTestId('roles-save-button').click();
     await page.getByRole('textbox', { name: /^Reason/ }).fill('New role for the workflow journey');
     await page.getByTestId('reason-confirm').filter({ visible: true }).click();
-    await page.waitForURL('**/roles');
+    await page.waitForURL('**/users/rolemanagement');
     await page.getByLabel('Search roles').fill(roleName);
     await expect(page.getByRole('row', { name: new RegExp(roleName) })).toBeVisible();
     await shot(page, '02-role-created');

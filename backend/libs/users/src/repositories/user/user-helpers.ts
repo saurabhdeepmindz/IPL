@@ -18,18 +18,15 @@
  * @status         built
  */
 
+import { startOfIndianDay } from '@libs/common';
 import { Prisma } from '@libs/database';
 import { UserFilter, UserRecord } from './contract';
 
 /** Code of the Administrator role. The roles library holds the same constant; this library must not import it (decision L-54). */
 export const ADMINISTRATOR_ROLE_CODE = 'ADMINISTRATOR';
 
-/** The start of today in UTC, the way the date columns are compared. */
-export const startOfToday = (): Date => {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
-};
+/** The start of today in India (IST), the way the date columns are compared (DEF-ADM-001). */
+export const startOfToday = (): Date => startOfIndianDay();
 
 /** An assignment that counts today: it has started and has not ended. */
 export const validToday = (today: Date): Prisma.UserCompanyRoleWhereInput => ({ validFrom: { lte: today }, OR: [{ validTo: null }, { validTo: { gte: today } }] });

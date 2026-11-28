@@ -30,7 +30,7 @@ import type { UserList, UserListItem } from '@/features/users/types/user.types';
 import { ApiError } from '@/lib/errors';
 
 const search = vi.hoisted(() => ({ value: '' }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users', useSearchParams: () => new URLSearchParams(search.value) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/usermanagement', useSearchParams: () => new URLSearchParams(search.value) }));
 vi.mock('@/features/users/services/users.service', () => ({ listUsers: vi.fn() }));
 vi.mock('@/features/directory/services/masters.service', () => ({ getDepartments: vi.fn(), getCompanies: vi.fn(), getDesignations: vi.fn() }));
 vi.mock('@/features/directory/services/directory.service', () => ({ listRoleOptions: vi.fn() }));
@@ -72,7 +72,7 @@ describe('UserListPage (J01 to J03)', () => {
     expect(within(row).getByText(/Inactive/)).toBeInTheDocument();
     expect(within(screen.getByRole('row', { name: /User 3/ })).getByText(/Locked/)).toBeInTheDocument();
     expect(within(screen.getByRole('row', { name: /User 3/ })).getByText(/Never/)).toBeInTheDocument();
-    expect(within(row).getByRole('link', { name: '10002' })).toHaveAttribute('href', '/users/10002');
+    expect(within(row).getByRole('link', { name: '10002' })).toHaveAttribute('href', '/users/usermanagement/10002');
     await userEvent.click(screen.getByRole('tab', { name: /Locked/ }));
     await waitFor(() => expect(listUsers).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'locked' })));
   });

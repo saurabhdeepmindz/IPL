@@ -35,6 +35,7 @@ import { StatusTabs } from '../StatusTabs';
 import { UserActionNotice, type UserActionResult } from '../UserActionNotice';
 import { UserFilters } from '../UserFilters';
 import { UserListTable } from '../UserListTable';
+import { ROUTES } from '@/constants/addressMap';
 
 const NO_COUNTS = { all: 0, active: 0, inactive: 0, locked: 0 };
 
@@ -68,7 +69,7 @@ export function UserListPage() {
         </div>
         <div className={hf('page-actions')}>
           <ImportUsersButton />
-          <Link href="/users/new" className={hf('btn btn-primary')}>
+          <Link href={ROUTES.userNew} className={hf('btn btn-primary')}>
             <HfIcon name="plus" />
             Add user
           </Link>

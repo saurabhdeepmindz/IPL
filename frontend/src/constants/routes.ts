@@ -19,7 +19,7 @@
  */
 
 export const PUBLIC_ROUTES = ['/login', '/signing-in', '/forgot-password', '/set-password', '/choose-password', '/session-ended', '/signed-out'] as const;
-export const SIGNED_IN_ROUTES = ['/choose-work', '/no-company-access', '/dashboard', '/users', '/roles', '/permissions'] as const;
+export const SIGNED_IN_ROUTES = ['/choose-work', '/no-company-access', '/dashboard', '/users'] as const;
 
 /**
  * Tells whether a page is open to a visitor with no session.

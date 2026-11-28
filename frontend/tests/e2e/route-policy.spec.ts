@@ -27,7 +27,7 @@ test.describe('Application sends visitors without a session to sign-in (US-LGN01
   /** @tc TC-LGN01-008-E01 @story US-LGN01-008 @ac AC-US-LGN01-008-01 @subtask ST-LGN01-008-FE-03 */
   test('TC-LGN01-008-E01 a protected page with no session goes to sign-in and, after sign-in, on with the page asked for', async ({ page }) => {
     const code = makeLocalUser();
-    await page.goto('/users');
+    await page.goto('/users/usermanagement');
     await expect(page).toHaveURL(/\/login\?next=%2Fusers/);
     await shot(page, 'TC-LGN01-008-E01_redirected');
     await submitPassword(page, code, PASSWORD);

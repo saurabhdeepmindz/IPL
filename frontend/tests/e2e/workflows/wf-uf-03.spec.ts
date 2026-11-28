@@ -60,7 +60,7 @@ test.describe('QA engineer verifies company separation and landing end to end (U
       await tid(page, 'company-switcher').click();
       await expect(tid(page, 'company-menu').locator('[data-testid^="switch-"]')).toHaveCount(1);
       await tid(page, 'company-switcher').click();
-      await page.goto('/users');
+      await page.goto('/users/usermanagement');
       await page.getByLabel('Search users').first().fill(own);
       await expect(tid(page, 'users-table')).toContainText(own);
       await page.getByLabel('Search users').first().fill(other);

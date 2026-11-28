@@ -27,6 +27,7 @@ import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
 import { formatDay } from '@/lib/utils';
 import type { Role } from '../../types/role.types';
+import { ROUTES } from '@/constants/addressMap';
 
 interface RoleTableProps {
   roles: Role[];
@@ -59,17 +60,17 @@ function RoleRowMenu({ role, onDeactivate }: { role: Role; onDeactivate: (role: 
       </button>
       {open && (
         <div role="menu" className={hf('menu', 'open')}>
-          <Link role="menuitem" href={`/roles/${role.roleId}`}>
+          <Link role="menuitem" href={ROUTES.role(role.roleId)}>
             <HfIcon name="eye" size="sm" />
             View details
           </Link>
           {!isLocked(role) && (
-            <Link role="menuitem" href={`/roles/${role.roleId}/edit`}>
+            <Link role="menuitem" href={ROUTES.roleEdit(role.roleId)}>
               <HfIcon name="edit" size="sm" />
               Edit role
             </Link>
           )}
-          <Link role="menuitem" href={`/roles/${role.roleId}`}>
+          <Link role="menuitem" href={ROUTES.role(role.roleId)}>
             <HfIcon name="users" size="sm" />
             Assign users
           </Link>
@@ -157,7 +158,7 @@ export function RoleTable({ roles, onDeactivate, sort = '', onSort }: RoleTableP
                       <HfIcon name={locked ? 'lock' : 'shield'} size="sm" />
                     </span>
                     <span>
-                      <Link href={`/roles/${r.roleId}`} style={{ fontWeight: 600 }}>
+                      <Link href={ROUTES.role(r.roleId)} style={{ fontWeight: 600 }}>
                         {r.name}
                       </Link>
                       <small>{cut(r.description)}</small>
@@ -171,7 +172,7 @@ export function RoleTable({ roles, onDeactivate, sort = '', onSort }: RoleTableP
                   <span className={hf('badge plain', r.type === 'STANDARD' ? 'b-neutral' : 'b-primary')}>{r.type === 'STANDARD' ? 'Standard' : 'Custom'}</span>
                 </td>
                 <td className={hf('num')}>
-                  <Link href={`/roles/${r.roleId}`}>{r.userCount}</Link>
+                  <Link href={ROUTES.role(r.roleId)}>{r.userCount}</Link>
                 </td>
                 <td>{formatDay(r.lastChanged)}</td>
                 <td>
@@ -184,11 +185,11 @@ export function RoleTable({ roles, onDeactivate, sort = '', onSort }: RoleTableP
                         Locked (system role)
                       </span>
                     ) : (
-                      <Link className={hf('btn btn-text icon sm')} href={`/roles/${r.roleId}/edit`} aria-label={`Edit ${r.name}`} title="Edit">
+                      <Link className={hf('btn btn-text icon sm')} href={ROUTES.roleEdit(r.roleId)} aria-label={`Edit ${r.name}`} title="Edit">
                         <HfIcon name="edit" size="sm" />
                       </Link>
                     )}
-                    <Link className={hf('btn btn-text icon sm')} href={`/roles/${r.roleId}`} aria-label={`Assign users to ${r.name}`} title="Assign users">
+                    <Link className={hf('btn btn-text icon sm')} href={ROUTES.role(r.roleId)} aria-label={`Assign users to ${r.name}`} title="Assign users">
                       <HfIcon name="users" size="sm" />
                     </Link>
                     <RoleRowMenu role={r} onDeactivate={onDeactivate} />

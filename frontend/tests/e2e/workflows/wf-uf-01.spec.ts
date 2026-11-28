@@ -27,14 +27,14 @@ test.describe('Workflow UF-01: sign in (steps 1 to 3)', () => {
   /** @tc WF-UF-01 @workflow UF-01 (steps 1, 2 and 3; the company, year and landing steps belong to EPIC-LGN-03) @story US-LGN01-009 @subtask ST-LGN01-009-IN-02 */
   test('WF-UF-01 a visitor opens a protected page, is sent to sign-in, fails once, signs in and reaches the next step', async ({ page }) => {
     const code = makeLocalUser();
-    await page.goto('/roles');
-    await expect(page).toHaveURL(/\/login\?next=%2Froles/);
+    await page.goto('/users/rolemanagement');
+    await expect(page).toHaveURL(/\/login\?next=%2Fusers%2Frolemanagement/);
     await shot(page, 'WF-UF-01_1-sent-to-sign-in');
     await submitPassword(page, code, 'wrong-first');
     await expect(tid(page, 'sign-in-error')).toContainText('attempts left');
     await shot(page, 'WF-UF-01_2-wrong-password');
     await submitPassword(page, code, PASSWORD);
-    await page.waitForURL(/\/choose-work\?next=%2Froles/);
+    await page.waitForURL(/\/choose-work\?next=%2Fusers%2Frolemanagement/);
     await shot(page, 'WF-UF-01_3-signed-in');
   });
 });

@@ -19,6 +19,7 @@
  */
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { ROUTES } from '@/constants/addressMap';
 
 /** One entry of the menu. */
 interface MenuItem {
@@ -31,9 +32,9 @@ interface MenuItem {
 const MENU: MenuItem[] = [
   { key: 'dashboard', label: 'Admin Dashboard' },
   { key: 'access', label: 'User & Access Management' },
-  { key: 'users', label: 'User Management', href: '/users', sub: true },
-  { key: 'roles', label: 'Role Management', href: '/roles', sub: true },
-  { key: 'permissions', label: 'Permission Management', href: '/permissions', sub: true },
+  { key: 'users', label: 'User Management', href: ROUTES.userList, sub: true },
+  { key: 'roles', label: 'Role Management', href: ROUTES.roleList, sub: true },
+  { key: 'permissions', label: 'Permission Management', href: ROUTES.permissions, sub: true },
   { key: 'masters', label: 'Master Data Management' },
   { key: 'workflow', label: 'Workflow Management' },
   { key: 'sla', label: 'SLA & Escalation Management' },

@@ -29,6 +29,7 @@ import type { MatrixChanges } from '../../hooks/useMatrixChanges';
 import type { MatrixPermission, MatrixRole, PermissionMatrixData } from '../../types/permission.types';
 import { PermissionSwitch } from '../PermissionSwitch';
 import { ScopeSelect } from '../ScopeSelect';
+import { ROUTES } from '@/constants/addressMap';
 
 const scoped = (p: MatrixPermission): boolean => Object.values(p.cells).some((c) => c.scope !== null);
 
@@ -90,7 +91,7 @@ export function PermissionMatrix({ matrix, changes, search, module, changedOnly 
             </th>
             {matrix.roles.map((r) => (
               <th key={r.roleId} scope="col" className={hf('rc', lockedRole(r.roleId) && 'lockcol')}>
-                <Link href={`/roles/${r.roleId}`} style={{ color: 'inherit' }}>
+                <Link href={ROUTES.role(r.roleId)} style={{ color: 'inherit' }}>
                   {r.name}
                 </Link>
                 <small>{roleNote(r, lockedRole(r.roleId))}</small>

@@ -25,7 +25,7 @@ import { RoleListPage } from '@/features/roles/components/RoleListPage';
 import { listRoles } from '@/features/roles/services/roles.service';
 import { ROLES, renderWithQuery } from './roles.fixtures';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/roles' }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/rolemanagement' }));
 vi.mock('@/features/roles/services/roles.service', () => ({ listRoles: vi.fn(), deactivateRole: vi.fn() }));
 
 describe('RoleListPage (J01, J07)', () => {
@@ -69,7 +69,7 @@ describe('RoleListPage (J01, J07)', () => {
   it('J07 shows the final-approver note', async () => {
     renderWithQuery(<RoleListPage />);
     expect(await screen.findByTestId('roles-final-approver-note')).toHaveTextContent('Final approver (terminator) is not a role');
-    expect(screen.getByRole('link', { name: 'Create role' })).toHaveAttribute('href', '/roles/new');
+    expect(screen.getByRole('link', { name: 'Create role' })).toHaveAttribute('href', '/users/rolemanagement/new');
     expect(listRoles).toHaveBeenCalledWith({});
   });
 });

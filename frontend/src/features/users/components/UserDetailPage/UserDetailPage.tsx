@@ -31,6 +31,7 @@ import { DeactivateUserDialog } from '../DeactivateUserDialog';
 import { UserActionNotice, type UserActionResult } from '../UserActionNotice';
 import { UserDetailTabs } from '../UserDetailTabs';
 import { UserRowMenu } from '../UserRowMenu';
+import { ROUTES } from '@/constants/addressMap';
 
 interface UserDetailPageProps {
   /** The employee code of the user to show */
@@ -58,7 +59,7 @@ export function UserDetailPage({ employeeCode }: UserDetailPageProps) {
     return (
       <div>
         <p role="alert">{missing ? 'This user was not found' : 'The user could not be loaded. Try again.'}</p>
-        <Link href="/users">Back to the list</Link>
+        <Link href={ROUTES.userList}>Back to the list</Link>
       </div>
     );
   }
@@ -88,7 +89,7 @@ export function UserDetailPage({ employeeCode }: UserDetailPageProps) {
           </div>
           <div className={hf('page-actions')}>
             <UserRowMenu user={user} place="details" onResult={setResult} onDeactivated={() => setDone(true)} />
-            <Link href={`/users/${user.employeeCode}/edit`} className={hf('btn btn-outline')}>
+            <Link href={ROUTES.userEdit(user.employeeCode)} className={hf('btn btn-outline')}>
               <HfIcon name="edit" size="sm" />
               Edit user
             </Link>

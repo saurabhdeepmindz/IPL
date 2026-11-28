@@ -31,7 +31,7 @@ import { useImportReference } from '@/features/users-import/hooks/useImportRefer
 import type { Column, RawRow, Reference } from '@/features/users-import/types/import.types';
 import { ApiError } from '@/lib/errors';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/import' }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/usermanagement/import' }));
 vi.mock('@/features/users-import/hooks/useImportReference', () => ({ useImportReference: vi.fn() }));
 vi.mock('@/features/users-import/utils/readUsersFile', async (original) => ({ ...(await original<typeof ReadFile>()), readUsersFile: vi.fn() }));
 vi.mock('@/features/users-import/utils/buildUsersTemplate', () => ({ buildUsersTemplate: vi.fn() }));
@@ -158,7 +158,7 @@ describe('US-ADM01-009 the import wizard (supporting tests)', () => {
     expect(vi.mocked(importAll).mock.calls[0][0].map((r) => r.excelRow)).toEqual([2, 4]);
     finish({ created: 2, problems: [] });
     expect(await screen.findByTestId('import-result')).toHaveTextContent('Import finished: 2 created, 1 failed.');
-    expect(screen.getByRole('link', { name: 'Open Users' })).toHaveAttribute('href', '/users');
+    expect(screen.getByRole('link', { name: 'Open Users' })).toHaveAttribute('href', '/users/usermanagement');
     await userEvent.click(screen.getByRole('button', { name: 'Start another import' }));
     expect(await screen.findByText('Step 1 of 4')).toBeInTheDocument();
   });

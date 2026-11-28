@@ -26,7 +26,7 @@ import { expect, within } from 'storybook/test';
 const meta = {
   title: 'Layout/AdminShell',
   component: AdminShell,
-  parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/roles' } } },
+  parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/users/rolemanagement' } } },
   decorators: [
     (Story) => {
       useSessionStore.getState().signIn({ userId: 'u1', employeeCode: '10002', companyCode: 'IPL' });

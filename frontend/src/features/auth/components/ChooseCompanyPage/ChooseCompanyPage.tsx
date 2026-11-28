@@ -49,7 +49,7 @@ function WhoChip({ profile }: { profile: MeProfile }) {
       </span>
       <div>
         <b id="wn">{profile.name}</b>
-        <small id="wd">Employee code {profile.employeeCode}</small>
+        <small id="wd">{['Employee code ' + profile.employeeCode, profile.department, profile.designation].filter(Boolean).join(' · ')}</small>
       </div>
       <a
         href="/login?reason=signedout"

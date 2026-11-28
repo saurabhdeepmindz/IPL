@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/roles`. In plain words: thin; shows RoleListPage in the shell.
+ * Route `/users/rolemanagement`. In plain words: thin; shows RoleListPage in the shell.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0

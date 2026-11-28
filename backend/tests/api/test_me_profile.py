@@ -138,3 +138,48 @@ def test_me_needs_a_session(api):
     In plain words: supporting test. No token gives 401.
     """
     assert requests.get(f"{api}/me", timeout=10).status_code == 401
+
+
+def test_tc_lgn03_001_p05(api, db, made, sign_in):
+    """@tc TC-LGN03-001-P05
+    @story US-LGN03-001
+    @ac AC-US-LGN03-001-01
+    @subtask ST-LGN03-001-BE-03
+    In plain words: GET /me also carries the department and the designation of the user (UX-LGN-13, as in the HF page).
+    """
+    role_id, _ = made.role({})
+    user_id, code = made.user(role_id, company="IPL", department="FIN")
+    db.run("UPDATE users SET designation_id = (SELECT id FROM designations WHERE code = 'MGR') WHERE id = CAST(:u AS uuid)", u=user_id)
+    res = get_me(api, sign_in(code, "IPL"))
+    assert res.status_code == 200, res.text
+    data = res.json()["data"]
+    assert data["department"] == "Finance" and data["designation"] == "Manager", data
+
+
+def test_tc_lgn03_001_p06(api, made, sign_in):
+    """@tc TC-LGN03-001-P06
+    @story US-LGN03-001
+    @ac AC-US-LGN03-001-01
+    @subtask ST-LGN03-001-BE-03
+    In plain words: a user with no department or designation gets nulls, not an error.
+    """
+    role_id, _ = made.role({})
+    _, code = made.user(role_id, company="IPL")
+    data = get_me(api, sign_in(code, "IPL")).json()["data"]
+    assert data["department"] is None and data["designation"] is None
+
+
+def test_tc_lgn03_001_p07(api, db, made, sign_in):
+    """@tc TC-LGN03-001-P07
+    @story US-LGN03-001
+    @ac AC-US-LGN03-001-02
+    @subtask ST-LGN03-001-BE-03
+    In plain words: each company in GET /me carries the landing the user would get there (UX-LGN-15): the role and the route, from the same rule as the company choice.
+    """
+    initiator = str(db.run("SELECT id FROM roles WHERE code = 'INITIATOR'")[0][0])
+    finance = str(db.run("SELECT id FROM roles WHERE code = 'FINANCE'")[0][0])
+    user_id, code = made.user(initiator, company="IPL")
+    add_company_role(db, user_id, finance, "IPLFB")
+    companies = {c["code"]: c for c in get_me(api, sign_in(code, "IPL")).json()["data"]["companies"]}
+    assert companies["IPL"]["landing"] == {"role": "INITIATOR", "route": "/landing/initiator"}, companies["IPL"]
+    assert companies["IPLFB"]["landing"] == {"role": "FINANCE", "route": "/landing/finance"}, companies["IPLFB"]

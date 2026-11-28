@@ -27,12 +27,12 @@ import { ShellSlotsProvider } from '@/components/layout/ShellSlots';
 import { CompanySwitcher } from '@/features/auth/components/CompanySwitcher';
 import { useSessionStore } from '@/store/session.store';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/roles/abc', useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/users/rolemanagement/abc', useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock('@/lib/api-client', () => ({ api: { get: vi.fn().mockRejectedValue(new Error('offline')), put: vi.fn() } }));
 vi.mock('@/features/directory/services/masters.service', () => ({ getCompanies: vi.fn().mockResolvedValue({ items: [], canViewAll: false }) }));
 const render = (ui: ReactElement) => rtlRender(<QueryClientProvider client={new QueryClient()}><ShellSlotsProvider companySwitcher={<CompanySwitcher />}>{ui}</ShellSlotsProvider></QueryClientProvider>);
 
-const crumbs = [{ label: 'Administration' }, { label: 'Role Management', href: '/roles' }, { label: 'Create role' }];
+const crumbs = [{ label: 'Administration' }, { label: 'Role Management', href: '/users/rolemanagement' }, { label: 'Create role' }];
 
 describe('AdminShell (supporting tests)', () => {
   beforeEach(() => {
@@ -48,8 +48,8 @@ describe('AdminShell (supporting tests)', () => {
   it('marks the current menu item and disables the other modules', () => {
     render(<AdminShell breadcrumbs={crumbs}><p>content</p></AdminShell>);
     expect(screen.getAllByRole('link', { name: 'Role Management' }).some((l) => l.getAttribute('aria-current') === 'page')).toBe(true);
-    expect(screen.getByRole('link', { name: 'User Management' })).toHaveAttribute('href', '/users');
-    expect(screen.getByRole('link', { name: 'Permission Management' })).toHaveAttribute('href', '/permissions');
+    expect(screen.getByRole('link', { name: 'User Management' })).toHaveAttribute('href', '/users/usermanagement');
+    expect(screen.getByRole('link', { name: 'Permission Management' })).toHaveAttribute('href', '/users/permissionmanagement');
     // The group of a later release is a folding button; its screens open the Coming soon page.
     expect(screen.queryByRole('link', { name: 'Workflow Management' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Workflow Monitor' })).toHaveAttribute('href', '/coming-soon?feature=Workflow%20Monitor');

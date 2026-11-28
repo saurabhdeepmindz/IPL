@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/roles/new`. In plain words: thin; shows RoleForm in the shell.
+ * Route `/users/rolemanagement/new`. In plain words: thin; shows RoleForm in the shell.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -19,6 +19,7 @@
  */
 import { RoleForm } from '@/features/roles/components/RoleForm';
 import { AdminShell } from '@/components/layout/AdminShell';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with its breadcrumb around RoleForm.
@@ -39,7 +40,7 @@ import { AdminShell } from '@/components/layout/AdminShell';
  */
 export default function Page() {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: '/roles' }, { label: 'Create role' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: ROUTES.roleList }, { label: 'Create role' }]}>
       <RoleForm />
     </AdminShell>
   );

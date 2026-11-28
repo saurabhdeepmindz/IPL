@@ -27,7 +27,7 @@ import { ApiError } from '@/lib/errors';
 import { CATALOG, renderWithQuery } from './roles.fixtures';
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/roles/new' }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/users/rolemanagement/new' }));
 vi.mock('@/features/roles/services/roles.service', () => ({ createRole: vi.fn(), updateRole: vi.fn(), getPermissionCatalog: vi.fn(), listRoles: vi.fn() }));
 
 const fill = async (name = 'Plant Head') => {
@@ -61,7 +61,7 @@ describe('RoleForm (J02, J03, J06)', () => {
     await userEvent.click(screen.getByTestId('reason-confirm'));
     await waitFor(() => expect(createRole).toHaveBeenCalled());
     expect(vi.mocked(createRole).mock.calls[0][0]).toMatchObject({ name: 'Plant Head', description: 'Runs the plant', status: 'ACTIVE', reason: 'New plant role', permissions: [{ permissionKey: 'users.view', allowed: true }] });
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/roles'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/users/rolemanagement'));
   });
 
   /**

@@ -29,7 +29,7 @@ import { createUser, getUser, listUsers, updateUser } from '@/features/users/ser
 import { ApiError } from '@/lib/errors';
 
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/users/new', useSearchParams: () => new URLSearchParams('') }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/users/usermanagement/new', useSearchParams: () => new URLSearchParams('') }));
 vi.mock('@/features/users/services/users.service', () => ({ listUsers: vi.fn(), getUser: vi.fn(), createUser: vi.fn(), updateUser: vi.fn() }));
 vi.mock('@/features/directory/services/masters.service', () => ({ getDepartments: vi.fn(), getDesignations: vi.fn(), getCompanies: vi.fn() }));
 vi.mock('@/features/directory/services/directory.service', () => ({ listRoleOptions: vi.fn() }));
@@ -79,7 +79,7 @@ describe('UserForm (J01 to J05)', () => {
     const [input, key] = vi.mocked(createUser).mock.calls[0];
     expect(input).toMatchObject({ employeeCode: '20001', fullName: 'New Person', email: 'new.person@example.invalid', departmentId: 'd1', designationId: 'g1', reportingManagerCode: '10050', signIn: 'LOCAL', companies: [{ companyCode: 'IPL', roleIds: ['r1'], validFrom: '2026-12-01' }] });
     expect(key).toMatch(/\S{8,}/);
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/users?created=20001&otp=SENT'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/users/usermanagement?created=20001&otp=SENT'));
   });
 
   /**

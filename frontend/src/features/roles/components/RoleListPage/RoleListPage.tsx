@@ -30,6 +30,7 @@ import { useRoles } from '../../hooks/useRoles';
 import type { Role } from '../../types/role.types';
 import { DeactivateRoleDialog } from '../DeactivateRoleDialog';
 import { RoleTable } from '../RoleTable';
+import { ROUTES } from '@/constants/addressMap';
 
 /** Sort key of a role for a column of the table. */
 function keyOf(r: Role, field: string): string | number {
@@ -70,11 +71,11 @@ export function RoleListPage() {
           <p>A role groups what a person may do in AMS. Roles are the same in every company; who has which role in which company is set here (Assign users) or on the User Management screen.</p>
         </div>
         <div className={hf('page-actions')}>
-          <Link className={hf('btn btn-outline')} href="/permissions">
+          <Link className={hf('btn btn-outline')} href={ROUTES.permissions}>
             <HfIcon name="key" />
             Permission Management
           </Link>
-          <Link href="/roles/new" className={hf('btn btn-primary')}>
+          <Link href={ROUTES.roleNew} className={hf('btn btn-primary')}>
             <HfIcon name="plus" />
             Create role
           </Link>

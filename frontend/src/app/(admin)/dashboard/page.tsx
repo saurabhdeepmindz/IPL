@@ -18,6 +18,7 @@
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { ComingSoon } from '@/features/coming-soon/components/ComingSoon';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Admin Dashboard route.
@@ -27,7 +28,7 @@ import { ComingSoon } from '@/features/coming-soon/components/ComingSoon';
 export default function Page() {
   return (
     <AdminShell breadcrumbs={[{ label: 'Administration' }, { label: 'Admin Dashboard' }]}>
-      <ComingSoon feature="Admin Dashboard" backHref="/users" backLabel="Back to User Management" />
+      <ComingSoon feature="Admin Dashboard" backHref={ROUTES.userList} backLabel="Back to User Management" />
     </AdminShell>
   );
 }

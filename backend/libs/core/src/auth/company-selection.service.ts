@@ -22,6 +22,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@libs/audit';
+import { startOfIndianDay } from '@libs/common';
 import { FinancialYearService, UserCompanyRoleRepository } from '@libs/organisation';
 import { SettingsService } from '@libs/settings';
 import { UserRepository } from '@libs/users';
@@ -81,9 +82,9 @@ export class CompanySelectionService {
   async profile(user: SessionUser): Promise<ProfileInput> {
     const now = new Date();
     const record = await this.users.findByCode(user.employeeCode);
-    const grants = await this.roles.listCompaniesByUser(user.userId, now);
+    const grants = await this.roles.listCompaniesByUser(user.userId, startOfIndianDay());
     return {
-      user: { employeeCode: user.employeeCode, fullName: record?.fullName ?? '' },
+      user: { employeeCode: user.employeeCode, fullName: record?.fullName ?? '', department: record?.departmentName ?? null, designation: record?.designationName ?? null },
       companies: this.activeCompanies(grants),
       years: this.years.list(now),
       context: user.companyCode && user.financialYear ? { companyCode: user.companyCode, financialYear: user.financialYear } : null,
@@ -122,7 +123,7 @@ export class CompanySelectionService {
    */
   async select(dto: { companyCode: string; financialYear: string }, user: SessionUser): Promise<ContextResult> {
     const now = new Date();
-    const held = (await this.roles.listByUser(user.userId, dto.companyCode, now)).filter((g) => g.roleStatus === 'ACTIVE');
+    const held = (await this.roles.listByUser(user.userId, dto.companyCode, startOfIndianDay())).filter((g) => g.roleStatus === 'ACTIVE');
     if (held.length === 0) throw new CompanyNotAllowedException();
     if (!this.years.isValid(dto.financialYear, now)) throw new InvalidYearException();
     if (!user.sessionId) throw new SessionEndedException();
@@ -137,8 +138,12 @@ export class CompanySelectionService {
 
   /** Keeps only the Active roles, and drops a company that has none left. */
   private activeCompanies(grants: Awaited<ReturnType<UserCompanyRoleRepository['listCompaniesByUser']>>): MeCompany[] {
+    const order = this.settings.get('landing.order').split(',').map((code) => code.trim()).filter(Boolean);
     return grants
-      .map((g) => ({ code: g.companyCode, name: g.companyName, roles: g.roles.filter((r) => r.roleStatus === 'ACTIVE').map((r) => r.roleName) }))
+      .map((g) => {
+        const active = g.roles.filter((r) => r.roleStatus === 'ACTIVE');
+        return { code: g.companyCode, name: g.companyName, roles: active.map((r) => r.roleName), landing: this.landing.resolve(active.map((r) => r.roleCode), order) };
+      })
       .filter((c) => c.roles.length > 0);
   }
 }

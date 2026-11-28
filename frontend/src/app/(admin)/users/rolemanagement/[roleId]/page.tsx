@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/roles/[roleId]`. In plain words: thin; shows RoleDetailPage in the shell.
+ * Route `/users/rolemanagement/[roleId]`. In plain words: thin; shows RoleDetailPage in the shell.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -19,6 +19,7 @@
  */
 import { AdminShell } from '@/components/layout/AdminShell';
 import { RoleDetailRoute } from '@/features/roles/components/RoleDetailRoute';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with its breadcrumb around the role page.
@@ -39,7 +40,7 @@ import { RoleDetailRoute } from '@/features/roles/components/RoleDetailRoute';
  */
 export default function Page({ params }: { params: Promise<{ roleId: string }> }) {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: '/roles' }, { label: 'Role' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'Role Management', href: ROUTES.roleList }, { label: 'Role' }]}>
       <RoleDetailRoute params={params} />
     </AdminShell>
   );

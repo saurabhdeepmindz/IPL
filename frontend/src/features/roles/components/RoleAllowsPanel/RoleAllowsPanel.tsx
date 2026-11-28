@@ -23,6 +23,7 @@ import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
 import { formatDay } from '@/lib/utils';
 import type { RoleDetails } from '../../types/role.types';
+import { ROUTES } from '@/constants/addressMap';
 
 interface RoleAllowsPanelProps {
   role: RoleDetails;
@@ -45,7 +46,7 @@ export function RoleAllowsPanel({ role, labels = {} }: RoleAllowsPanelProps) {
     <aside className={hf('card')} aria-label="What this role allows" data-testid="roles-allows">
       <div className={hf('card-head')}>
         <h3>What this role allows</h3>
-        <a className={hf('btn btn-text sm')} href="/permissions">
+        <a className={hf('btn btn-text sm')} href={ROUTES.permissions}>
           Full matrix
         </a>
       </div>

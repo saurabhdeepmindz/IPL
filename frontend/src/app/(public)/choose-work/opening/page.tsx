@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: 'Opening your dashboard' };
 /**
  * LandingOpeningRoute.
  *
- * In plain words: the address `/landing/opening`.
+ * In plain words: the address `/choose-work/opening`.
  *
  * @epic      EPIC-LGN-03
  * @story     US-LGN03-005

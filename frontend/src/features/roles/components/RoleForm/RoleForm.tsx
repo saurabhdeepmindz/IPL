@@ -37,6 +37,7 @@ import { roleFormSchema, type RoleFormValues } from '../../schemas/roleFormSchem
 import type { PermissionCell } from '../../types/role.types';
 import { PlainWordsPanel } from '../PlainWordsPanel';
 import { RolePermissionSwitches } from '../RolePermissionSwitches';
+import { ROUTES } from '@/constants/addressMap';
 
 interface RoleFormProps {
   roleId?: string;
@@ -95,7 +96,7 @@ export function RoleForm({ roleId }: RoleFormProps) {
     if (!pending) return;
     const input = { name: pending.name, description: pending.description, status: pending.status, ...(pending.copyFromRoleId ? { copyFromRoleId: pending.copyFromRoleId } : {}), permissions: cells.filter((c) => c.allowed), reason };
     save.mutate({ roleId, input }, {
-      onSuccess: () => router.push('/roles'),
+      onSuccess: () => router.push(ROUTES.roleList),
       onError: (err) => {
         const e = toApiError(err);
         if (e.fields.name) form.setError('name', { message: e.fields.name });
@@ -172,7 +173,7 @@ export function RoleForm({ roleId }: RoleFormProps) {
               Saving asks for a reason, recorded in the audit trail.
             </span>
             <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
-              <Link className={hf('btn btn-neutral')} href="/roles">
+              <Link className={hf('btn btn-neutral')} href={ROUTES.roleList}>
                 Cancel
               </Link>
               <button className={hf('btn btn-primary')} type="submit" data-testid="roles-save-button">

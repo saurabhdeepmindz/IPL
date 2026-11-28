@@ -28,9 +28,9 @@ const req = (path: string, cookie?: string) => new NextRequest(`http://localhost
 describe('Application sends visitors without a session to sign-in (US-LGN01-008)', () => {
   /** @tc TC-LGN01-008-J01 @story US-LGN01-008 @ac AC-US-LGN01-008-01 @subtask ST-LGN01-008-FE-01 */
   it('TC-LGN01-008-J01 a protected page with no session goes to /login and remembers the page asked for', () => {
-    const res = proxy(req('/users?tab=active'));
+    const res = proxy(req('/users/usermanagement?tab=active'));
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('http://localhost:3001/login?next=%2Fusers%3Ftab%3Dactive');
+    expect(res.headers.get('location')).toBe('http://localhost:3001/login?next=%2Fusers%2Fusermanagement%3Ftab%3Dactive');
   });
 
   it('the public pages are open to everyone', () => {
@@ -40,7 +40,7 @@ describe('Application sends visitors without a session to sign-in (US-LGN01-008)
     }
     expect(isPublic('/login/x')).toBe(true);
     expect(isPublic('/loginx')).toBe(false);
-    expect(isPublic('/users')).toBe(false);
+    expect(isPublic('/users/usermanagement')).toBe(false);
   });
 
   /** @tc TC-LGN01-008-J02 @story US-LGN01-008 @ac AC-US-LGN01-008-02 @subtask ST-LGN01-008-FE-01 */

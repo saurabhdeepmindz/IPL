@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/users/[employeeCode]/edit`. In plain words: thin; the shell with its breadcrumb around UserEditRoute.
+ * Route `/users/usermanagement/[employeeCode]/edit`. In plain words: thin; the shell with its breadcrumb around UserEditRoute.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -19,6 +19,7 @@
  */
 import { AdminShell } from '@/components/layout/AdminShell';
 import { UserEditRoute } from '@/features/users/components/UserEditRoute';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with its breadcrumb around the edit form.
@@ -39,7 +40,7 @@ import { UserEditRoute } from '@/features/users/components/UserEditRoute';
  */
 export default function Page({ params }: { params: Promise<{ employeeCode: string }> }) {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: '/users' }, { label: 'Edit user' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: ROUTES.userList }, { label: 'Edit user' }]}>
       <UserEditRoute params={params} />
     </AdminShell>
   );

@@ -26,6 +26,7 @@ import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
 import type { Problem } from '../../types/import.types';
 import { ImportProblemsTable } from '../ImportProblemsTable';
+import { ROUTES } from '@/constants/addressMap';
 
 interface ImportStepImportProps {
   done: number;
@@ -66,7 +67,7 @@ export function ImportStepImport({ done, total, result, problems, onDownload, on
             <b>Import finished</b>
             <p role="status" data-testid="import-result">{`Import finished: ${result.created} created, ${result.failed} failed.`}</p>
             <div style={{ display: 'flex', gap: 'var(--spacing-md)', flexWrap: 'wrap', justifyContent: 'center' }}>
-              <Link href="/users" className={hf('btn btn-primary')}>
+              <Link href={ROUTES.userList} className={hf('btn btn-primary')}>
                 Open Users
               </Link>
               <button type="button" className={hf('btn btn-outline')} onClick={onAgain}>

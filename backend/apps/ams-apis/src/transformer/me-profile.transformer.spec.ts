@@ -24,10 +24,10 @@ import { ProfileInput } from '@libs/core';
 import { MeProfileTransformer } from './me-profile.transformer';
 
 const input: ProfileInput = {
-  user: { employeeCode: '10002', fullName: 'A. Kumar' },
+  user: { employeeCode: '10002', fullName: 'A. Kumar', department: 'Information Technology', designation: 'Senior Manager' },
   companies: [
-    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'] },
-    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'] },
+    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
+    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'], landing: { role: 'AUDITOR', route: '/landing/reports' } },
   ],
   years: [
     { label: '2026-27', current: true },
@@ -46,6 +46,8 @@ describe('MeProfileTransformer (US-LGN03-001)', () => {
     expect(transformer.toBody(input)).toEqual({
       employeeCode: '10002',
       name: 'A. Kumar',
+      department: 'Information Technology',
+      designation: 'Senior Manager',
       companies: input.companies,
       financialYears: input.years,
       context: null,
@@ -68,6 +70,6 @@ describe('MeProfileTransformer (US-LGN03-001)', () => {
 
   /** @story US-LGN03-001 @ac AC-US-LGN03-001-01 @subtask ST-LGN03-001-BE-01 In plain words: supporting test. The body does not carry the internal user key or anything else the screen does not need. */
   it('has only the documented fields', () => {
-    expect(Object.keys(transformer.toBody(input)).sort()).toEqual(['companies', 'context', 'employeeCode', 'financialYears', 'helpdesk', 'name']);
+    expect(Object.keys(transformer.toBody(input)).sort()).toEqual(['companies', 'context', 'department', 'designation', 'employeeCode', 'financialYears', 'helpdesk', 'name']);
   });
 });

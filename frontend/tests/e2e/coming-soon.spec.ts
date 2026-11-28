@@ -21,7 +21,7 @@ async function signIn(page: Page) {
   await page.getByLabel(/Employee code/).filter({ visible: true }).fill('10001');
   await page.getByLabel(/Company/).filter({ visible: true }).fill('IPL');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/roles');
+  await page.waitForURL('**/users/rolemanagement');
 }
 
 test.describe('Coming soon pages (decision UX-ACC-02, Administration frame)', () => {

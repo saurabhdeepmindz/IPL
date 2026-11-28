@@ -43,7 +43,7 @@ async function openAddUser(page: Page): Promise<void> {
   await lab(page, /Employee code/).fill('10001');
   await lab(page, /Company/).fill('IPL');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/roles');
+  await page.waitForURL('**/users/rolemanagement');
   await page.getByRole('link', { name: 'User Management' }).click();
   await page.getByRole('link', { name: 'Add user' }).click();
   await expect(page.getByRole('heading', { name: 'Add user' })).toBeVisible();

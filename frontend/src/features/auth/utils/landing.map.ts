@@ -62,6 +62,15 @@ const DASHBOARD_NAMES: Record<string, string> = {
   [NEUTRAL_LANDING]: 'Your workspace',
 };
 
+/** The screen code of each dashboard, as the design shows it after the name (HF-LGN-11). */
+const SCREEN_CODES: Record<string, string> = {
+  '/dashboard': 'ADM-00',
+  '/landing/finance': 'FIN-55',
+  '/landing/initiator': 'S51',
+  '/landing/inbox': 'PRC-20',
+  '/landing/reports': 'RPT-40',
+};
+
 /**
  * isBuilt.
  *
@@ -99,4 +108,21 @@ export function isBuilt(route: string): boolean {
  */
 export function dashboardName(route: string): string {
   return DASHBOARD_NAMES[route] ?? 'Your workspace';
+}
+
+/**
+ * screenCode.
+ *
+ * In plain words: the screen code shown after the dashboard name on the opening page (for example ADM-00), or nothing for a route that has none.
+ *
+ * @epic      EPIC-LGN-03
+ * @story     US-LGN03-005
+ * @ac        AC-US-LGN03-005-06
+ * @status    built
+ *
+ * @param route The landing route
+ * @returns The screen code, or null
+ */
+export function screenCode(route: string): string | null {
+  return SCREEN_CODES[route] ?? null;
 }

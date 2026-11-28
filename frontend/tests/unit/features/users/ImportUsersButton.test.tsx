@@ -27,7 +27,7 @@ import { UserListPage } from '@/features/users/components/UserListPage';
 import { getCompanies, getDepartments } from '@/features/directory/services/masters.service';
 import { listUsers } from '@/features/users/services/users.service';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users', useSearchParams: () => new URLSearchParams('') }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/users/usermanagement', useSearchParams: () => new URLSearchParams('') }));
 vi.mock('@/features/users/services/users.service', () => ({ listUsers: vi.fn() }));
 vi.mock('@/features/directory/services/masters.service', () => ({ getDepartments: vi.fn(), getCompanies: vi.fn(), getDesignations: vi.fn() }));
 vi.mock('@/features/directory/services/directory.service', () => ({ listRoleOptions: vi.fn() }));
@@ -48,14 +48,14 @@ describe('US-ADM01-009 the Import users button (supporting test)', () => {
    */
   it('goes to the import page and shows on the user list', async () => {
     const { unmount } = render(<ImportUsersButton />);
-    expect(screen.getByRole('link', { name: 'Import users' })).toHaveAttribute('href', '/users/import');
+    expect(screen.getByRole('link', { name: 'Import users' })).toHaveAttribute('href', '/users/usermanagement/import');
     unmount();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <UserListPage />
       </QueryClientProvider>,
     );
-    expect(await screen.findByRole('link', { name: 'Import users' })).toHaveAttribute('href', '/users/import');
+    expect(await screen.findByRole('link', { name: 'Import users' })).toHaveAttribute('href', '/users/usermanagement/import');
     expect(screen.getByRole('link', { name: 'Add user' })).toBeInTheDocument();
   });
 });

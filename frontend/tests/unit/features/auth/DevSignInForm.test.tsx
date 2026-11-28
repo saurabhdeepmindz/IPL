@@ -65,7 +65,7 @@ describe('DevSignInForm (supporting tests)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(devSignIn).toHaveBeenCalledWith('10001', 'IPL');
     expect(useSessionStore.getState().status).toBe('signedIn');
-    expect(push).toHaveBeenCalledWith('/roles');
+    expect(push).toHaveBeenCalledWith('/users/rolemanagement');
   });
 
   /**

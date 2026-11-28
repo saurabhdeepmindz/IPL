@@ -105,14 +105,16 @@ async function failSignIn(page: Page, status: number, details: Record<string, un
 }
 
 // UX-LGN-09 (R15): "Choose where to work". The back end's session marker cookie is set so the route gate lets the browser open /choose-work, and GET /me is stubbed with the two companies of the HF demo user 10002.
-// The HF line under the name holds the department ("Information Technology · Senior Manager"), which the profile does not carry; the HF picture gets the app's words (UX-LGN-13, suggested: leave the department out).
+// UX-LGN-13, 15 and 17 (R20): the profile carries the department, the designation and the landing of each company, so the app shows the same line and the same roles box as the HF and no patch is needed.
 const PROFILE_10002 = {
   data: {
     employeeCode: '10002',
     name: 'A. Kumar',
+    department: 'Information Technology',
+    designation: 'Senior Manager',
     companies: [
-      { code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'] },
-      { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Administrator'] },
+      { code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } },
+      { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } },
     ],
     financialYears: [
       { label: '2026-27', current: true },
@@ -139,7 +141,7 @@ async function waitForChoosePage(page: Page) {
 async function mockNoCompany(page: Page) {
   await mockConfig(page);
   await page.context().addCookies([{ name: 'ams_session', value: '1', url: BASE }]);
-  await page.route('**/me', (r) => r.fulfill(json({ data: { ...PROFILE_10002.data, companies: [], helpdesk: CONFIG.helpdesk } })));
+  await page.route('**/me', (r) => r.fulfill(json({ data: { ...PROFILE_10002.data, department: null, designation: null, companies: [], helpdesk: CONFIG.helpdesk } })));
 }
 
 // the reference is longer in the app than in the design (ACC-10002), so the contact line wraps; the HF picture gets a reference of the same length
@@ -159,11 +161,6 @@ async function mockOpening(page: Page) {
   const store = { state: { status: 'signedIn', user: { userId: '', employeeCode: '10002', name: 'A. Kumar', companyCode: '1000', financialYear: '2026-27' }, landing: { role: 'ADMINISTRATOR', route: '/dashboard' } }, version: 0 };
   await page.addInitScript((value) => sessionStorage.setItem('ams-session', value), JSON.stringify(store));
   await page.route('**/me', (r) => r.fulfill(json({ data: { ...PROFILE_10002.data, context: { companyCode: '1000', financialYear: '2026-27' } } })));
-}
-
-async function equaliseOpening(page: Page) {
-  await page.locator('#dl dd').nth(1).evaluate((d) => { d.textContent = '2026-27'; });
-  await page.locator('#dl .badge').evaluate((b) => b.remove());
 }
 
 async function waitForOpeningPage(page: Page) {
@@ -213,9 +210,9 @@ const SCREENS: UxScreen[] = [
   { id: 'UX-LGN-07-done', hf: { file: '01-Login-User-Flow/HF-LGN-06-reset-password.html', suffix: '#done', steps: dropConfirmationSentence }, app: { url: '/set-password?token=tok-1', prepare: (p) => openSetPassword(p, { status: 200, body: LINK_OK }), steps: changePassword } },
   { id: 'UX-LGN-06-expired', hf: { file: '01-Login-User-Flow/HF-LGN-06-reset-password.html', suffix: '#expired' }, app: { url: '/set-password?token=old', prepare: (p) => openSetPassword(p, { status: 410, body: { error: { code: 'LINK_EXPIRED', message: 'x', fields: [], details: {} } } }) } },
   { id: 'UX-LGN-08-change', hf: { file: '01-Login-User-Flow/HF-LGN-08-change-temporary-password.html', steps: useChipOfApp }, app: { url: '/login', prepare: mockConfig, steps: signInWithTemporaryPassword }, mask: ['#av'] },
-  { id: 'UX-LGN-09-company', hf: { file: '01-Login-User-Flow/HF-LGN-09-choose-company.html', steps: dropDepartmentLine }, app: { url: '/choose-work', prepare: mockChoose, steps: waitForChoosePage } },
+  { id: 'UX-LGN-09-company', hf: { file: '01-Login-User-Flow/HF-LGN-09-choose-company.html' }, app: { url: '/choose-work', prepare: mockChoose, steps: waitForChoosePage } },
   { id: 'UX-LGN-10-no-access', hf: { file: '01-Login-User-Flow/HF-LGN-10-no-company-access.html', steps: equaliseReference }, app: { url: '/no-company-access', prepare: mockNoCompany, steps: waitForNoAccessPage }, mask: ['.hf-contact .hf-mono', '.contact .mono'] },
-  { id: 'UX-LGN-11-opening', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html', steps: equaliseOpening }, app: { url: '/landing/opening', prepare: mockOpening, steps: waitForOpeningPage } },
+  { id: 'UX-LGN-11-opening', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html' }, app: { url: '/choose-work/opening', prepare: mockOpening, steps: waitForOpeningPage } },
   { id: 'UX-LGN-01-remember', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html', steps: tickRememberInDesign }, app: { url: '/login', prepare: deviceRemembersCode } },
   { id: 'UX-LGN-01-sign-in-mobile', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html' }, app: { url: '/login', prepare: mockConfig }, viewport: { width: 390, height: 844 } },
 ];

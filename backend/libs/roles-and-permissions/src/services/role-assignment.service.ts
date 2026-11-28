@@ -20,7 +20,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@libs/audit';
-import { ForbiddenAppException, NotFoundAppException } from '@libs/common';
+import { ForbiddenAppException, NotFoundAppException, startOfIndianDay } from '@libs/common';
 import { RoleStatus } from '@libs/database';
 import { UserCompanyRoleRepository } from '@libs/organisation';
 import { UserRepository } from '@libs/users';
@@ -68,12 +68,8 @@ export interface AssignInput {
  *   contracts: API-ROL-05, API-ROL-06
  *   lld:       LLD-EPIC-ADM-01 v0.24 §6.4
  */
-/** The start of today in UTC, the way the date columns are compared. */
-const startOfToday = (): Date => {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
-};
+/** The start of today in India (IST), the way the date columns are compared (DEF-ADM-001). */
+const startOfToday = (): Date => startOfIndianDay();
 
 @Injectable()
 export class RoleAssignmentService {

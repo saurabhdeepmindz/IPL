@@ -37,6 +37,7 @@ import { userFormSchema, type UserFormValues } from '../../schemas/userFormSchem
 import type { UserFormData } from '../../types/user.types';
 import { AccessSummary } from '../AccessSummary';
 import { CompanyRoleTable } from '../CompanyRoleTable';
+import { ROUTES } from '@/constants/addressMap';
 
 interface UserFormProps {
   /** Code of the user to change; empty to add */
@@ -91,7 +92,7 @@ export function UserForm({ employeeCode }: UserFormProps) {
     };
     setBanner(null);
     save.mutate({ employeeCode, input, idempotencyKey: key }, {
-      onSuccess: (r) => router.push(`/users?created=${'oneTimePassword' in r ? r.employeeCode : v.employeeCode}&otp=${'oneTimePassword' in r && r.oneTimePassword.required ? (r.oneTimePassword.emailStatus ?? 'NONE') : 'NONE'}`),
+      onSuccess: (r) => router.push(`${ROUTES.userList}?created=${'oneTimePassword' in r ? r.employeeCode : v.employeeCode}&otp=${'oneTimePassword' in r && r.oneTimePassword.required ? (r.oneTimePassword.emailStatus ?? 'NONE') : 'NONE'}`),
       onError: (err) => {
         const e = toApiError(err);
         const messages: Record<string, string> = { DUPLICATE_EMPLOYEE_CODE: 'This employee code is already used', DUPLICATE_EMAIL: 'This e-mail is already used', EMPLOYEE_CODE_READ_ONLY: 'The employee code cannot be changed after the first sign-in' };
@@ -214,7 +215,7 @@ export function UserForm({ employeeCode }: UserFormProps) {
               Changes are recorded in the audit trail.
             </span>
             <div style={{ display: 'flex', gap: 'var(--spacing-md)' }}>
-              <Link className={hf('btn btn-neutral')} href="/users">
+              <Link className={hf('btn btn-neutral')} href={ROUTES.userList}>
                 Cancel
               </Link>
               <button className={hf('btn btn-primary')} type="submit" disabled={save.isPending} data-testid="user-save-button">

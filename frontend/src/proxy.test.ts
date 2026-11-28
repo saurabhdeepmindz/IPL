@@ -21,13 +21,13 @@ const req = (path: string, cookie?: string) =>
 
 describe('ST-ADM01-000-FE-02 route gating', () => {
   it('sends a visitor with no marker to /login', () => {
-    const res = proxy(req('/users'));
+    const res = proxy(req('/users/usermanagement'));
     expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('http://localhost:3001/login?next=%2Fusers');
+    expect(res.headers.get('location')).toBe('http://localhost:3001/login?next=%2Fusers%2Fusermanagement');
   });
 
   it('lets a visitor with the marker through', () => {
-    const res = proxy(req('/users', `${SESSION_COOKIE}=1`));
+    const res = proxy(req('/users/usermanagement', `${SESSION_COOKIE}=1`));
     expect(res.headers.get('location')).toBeNull();
   });
 

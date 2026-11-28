@@ -27,6 +27,7 @@ import type { ApiError } from '@/lib/errors';
 import { useSessionStore } from '@/store/session.store';
 import { getMe, selectContext } from '../services/me.service';
 import type { ContextInput, ContextResult, MeProfile } from '../types/me.types';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * useMe.
@@ -72,7 +73,7 @@ export function useSelectContext(): UseMutationResult<ContextResult, ApiError, C
     onSuccess: async (result) => {
       setContext(result.context, result.landing);
       await queryClient.invalidateQueries();
-      router.push('/landing/opening');
+      router.push(ROUTES.opening);
     },
   });
 }

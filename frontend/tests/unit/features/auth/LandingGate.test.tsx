@@ -43,8 +43,8 @@ const profile = {
   employeeCode: '10002',
   name: 'A. Kumar',
   companies: [
-    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Administrator'] },
-    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'] },
+    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } },
+    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'], landing: { role: 'AUDITOR', route: '/landing/reports' } },
   ],
   financialYears: years,
   context: { companyCode: 'IPL', financialYear: '2026-27' },
@@ -87,7 +87,7 @@ describe('User lands on the dashboard of their role and can change company from 
     await waitFor(() => expect(put).toHaveBeenCalledWith('/me/context', { companyCode: 'IPLFB', financialYear: '2026-27' }));
     await waitFor(() => expect(useSessionStore.getState().user?.companyCode).toBe('IPLFB'));
     expect(useSessionStore.getState().landing).toEqual({ role: 'AUDITOR', route: '/landing/reports' });
-    expect(push).toHaveBeenCalledWith('/landing/opening');
+    expect(push).toHaveBeenCalledWith('/choose-work/opening');
   });
 
   /** @tc TC-LGN03-005-J02 @story US-LGN03-005 @ac AC-US-LGN03-005-02 @subtask ST-LGN03-005-FE-02 In plain words: the header list holds exactly the companies of the profile (the valid ones), marks the current one, and choosing a company calls the choice again so its landing page reopens. */
@@ -103,7 +103,7 @@ describe('User lands on the dashboard of their role and can change company from 
     expect(screen.getByTestId('switch-IPLFB')).not.toHaveAttribute('aria-current');
     await user.click(screen.getByTestId('switch-IPL'));
     await waitFor(() => expect(put).toHaveBeenCalledWith('/me/context', { companyCode: 'IPL', financialYear: '2026-27' }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/landing/opening'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/choose-work/opening'));
   });
 
   /** @tc TC-LGN03-005-J03 @story US-LGN03-005 @ac AC-US-LGN03-005-03 @subtask ST-LGN03-005-FE-02 In plain words: the Opening page names the company, the year, the roles and the dashboard of the role, and opens that dashboard after 2.5 seconds; "Go now" opens it at once. */
@@ -114,9 +114,10 @@ describe('User lands on the dashboard of their role and can change company from 
     expect(page).toHaveTextContent('Opening your dashboard');
     expect(page).toHaveTextContent('Signed in as A. Kumar');
     expect(page).toHaveTextContent('Indian Potash Limited · IPL');
-    expect(page).toHaveTextContent('2026-27');
+    expect(page).toHaveTextContent('FY 2026-27');
     expect(page).toHaveTextContent('Administrator');
     expect(page).toHaveTextContent('Admin Dashboard');
+    expect(screen.getByTestId('opening-code')).toHaveTextContent('ADM-00');
     expect(replace).not.toHaveBeenCalled();
     await act(async () => {
       vi.advanceTimersByTime(2500);
@@ -134,6 +135,7 @@ describe('User lands on the dashboard of their role and can change company from 
     vi.spyOn(api, 'get').mockResolvedValue({ data: { data: { ...profile, companies: [{ code: 'IPL', name: 'Indian Potash Limited', roles: ['Administrator', 'Finance', 'Initiator'] }, profile.companies[1]] } } });
     render(<LandingGate />, { wrapper });
     expect(await screen.findByTestId('opening')).toHaveTextContent('Finance Dashboard');
+    expect(screen.getByTestId('opening-code')).toHaveTextContent('FIN-55');
     await act(async () => {
       vi.advanceTimersByTime(2500);
     });
@@ -146,6 +148,7 @@ describe('User lands on the dashboard of their role and can change company from 
     sessionOf('IPL', '/landing/initiator', 'INITIATOR');
     const first = render(<LandingGate />, { wrapper });
     expect(await screen.findByTestId('opening')).toHaveTextContent('Initiator Dashboard');
+    expect(screen.getByTestId('opening-code')).toHaveTextContent('S51');
     await act(async () => {
       vi.advanceTimersByTime(2500);
     });
@@ -155,6 +158,7 @@ describe('User lands on the dashboard of their role and can change company from 
     sessionOf('IPL', '/landing/inbox', 'PROCESSOR');
     render(<LandingGate />, { wrapper });
     expect(await screen.findByTestId('opening')).toHaveTextContent('Processor Dashboard');
+    expect(screen.getByTestId('opening-code')).toHaveTextContent('PRC-20');
     await act(async () => {
       vi.advanceTimersByTime(2500);
     });

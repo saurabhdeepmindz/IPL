@@ -19,6 +19,7 @@
  */
 
 import { Injectable } from '@nestjs/common';
+import { startOfIndianDay } from '@libs/common';
 import { PrismaService } from '@libs/database';
 import { DbTransaction, UserCompanyRoleRepository, UserCompanyGrants, UserRoleGrant, NewAssignment, RoleHolderRow } from './contract';
 
@@ -218,8 +219,7 @@ const keyOf = (r: { roleId: string; companyCode: string; validFrom: Date }): str
 
 /** Does the work of `replaceForUser` on one client. */
 async function replaceRows(client: DbTransaction, userId: string, rows: NewAssignment[]): Promise<void> {
-  const yesterday = new Date();
-  yesterday.setUTCHours(0, 0, 0, 0);
+  const yesterday = startOfIndianDay();
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   const wanted = new Map(rows.map((r) => [keyOf(r), r]));
   const current = await client.userCompanyRole.findMany({ where: { userId, OR: [{ validTo: null }, { validTo: { gt: yesterday } }] } });

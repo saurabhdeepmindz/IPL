@@ -27,6 +27,7 @@ import { formatDay } from '@/lib/utils';
 import { useCompanies } from '@/features/directory';
 import { useUser } from '../../hooks/useUser';
 import type { UserDetails } from '../../types/user.types';
+import { ROUTES } from '@/constants/addressMap';
 
 interface UserDetailTabsProps {
   /** The user with the data of API-USR-03 */
@@ -97,7 +98,7 @@ export function UserDetailTabs({ user }: UserDetailTabsProps) {
               </span>
               <b>No company access yet</b>
               <p>This user can sign in but cannot see any company until a role is given.</p>
-              <Link className={hf('btn btn-primary')} href={`/users/${user.employeeCode}/edit`}>
+              <Link className={hf('btn btn-primary')} href={ROUTES.userEdit(user.employeeCode)}>
                 Give access
               </Link>
             </div>

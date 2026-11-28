@@ -26,6 +26,7 @@ import { env } from '@/lib/env';
 import { toApiError } from '@/lib/errors';
 import { useSessionStore } from '@/store/session.store';
 import { devSignIn } from '../../services/auth.service';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Development sign-in form. In plain words: shown on /login only when `NEXT_PUBLIC_DEV_SIGN_IN` is true; never in production. Employee code and company, a Sign in button; on success it opens /roles.
@@ -59,7 +60,7 @@ export function DevSignInForm() {
     setError(undefined);
     try {
       useSessionStore.getState().signIn(await devSignIn(employeeCode.trim(), companyCode.trim()));
-      router.push('/roles');
+      router.push(ROUTES.roleList);
     } catch (err) {
       setError(toApiError(err).message);
     } finally {

@@ -1,8 +1,53 @@
 {
-  "featureDirs": ["components", "hooks", "services", "schemas", "types", "utils", "constants", "store"],
-  "componentAreas": ["src/components/ui", "src/components/layout", "src/components/ams", "src/components/dashboard"],
-  "appMayImport": ["components", "utils"],
-  "lowLayers": ["src/lib", "src/hf", "src/store", "src/constants", "src/types", "src/providers"],
-  "ignoreFiles": [".gitignore", "../.gitignore"],
-  "g4": ["node_modules", ".next", "storybook-static", "test-results", "rbac-out", "*.tsbuildinfo", ".env"]
+  "featureDirs": [
+    "components",
+    "hooks",
+    "services",
+    "schemas",
+    "types",
+    "utils",
+    "constants",
+    "store"
+  ],
+  "componentAreas": [
+    "src/components/ui",
+    "src/components/layout",
+    "src/components/ams",
+    "src/components/dashboard"
+  ],
+  "appMayImport": [
+    "components",
+    "utils"
+  ],
+  "lowLayers": [
+    "src/lib",
+    "src/hf",
+    "src/store",
+    "src/constants",
+    "src/types",
+    "src/providers"
+  ],
+  "ignoreFiles": [
+    ".gitignore",
+    "../.gitignore"
+  ],
+  "g4": [
+    "node_modules",
+    ".next",
+    "storybook-static",
+    "test-results",
+    "rbac-out",
+    "*.tsbuildinfo",
+    ".env"
+  ],
+  "routeMap": {
+    "file": "src/constants/addressMap.ts",
+    "prefixes": [
+      "/users",
+      "/roles",
+      "/permissions",
+      "/landing/opening",
+      "/choose-work/opening"
+    ]
+  }
 }

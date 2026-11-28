@@ -25,6 +25,7 @@ import { HfIcon } from '@/hf/HfIcon';
 import type { UserListItem } from '../../types/user.types';
 import type { UserActionResult } from '../UserActionNotice';
 import { UserRowMenu } from '../UserRowMenu';
+import { ROUTES } from '@/constants/addressMap';
 
 interface UserListTableProps {
   users: UserListItem[];
@@ -99,7 +100,7 @@ export function UserListTable({ users, sort = 'name:asc', onSort, onResult, onDe
             return (
               <tr key={u.employeeCode}>
                 <td>
-                  <Link className={hf('mono')} href={`/users/${u.employeeCode}`}>
+                  <Link className={hf('mono')} href={ROUTES.user(u.employeeCode)}>
                     {u.employeeCode}
                   </Link>
                 </td>
@@ -142,7 +143,7 @@ export function UserListTable({ users, sort = 'name:asc', onSort, onResult, onDe
                 </td>
                 <td className={hf('act')}>
                   <div className={hf('row-actions')}>
-                    <Link className={hf('btn btn-text icon sm')} href={`/users/${u.employeeCode}/edit`} aria-label={`Edit ${u.name}`} title="Edit">
+                    <Link className={hf('btn btn-text icon sm')} href={ROUTES.userEdit(u.employeeCode)} aria-label={`Edit ${u.name}`} title="Edit">
                       <HfIcon name="edit" size="sm" />
                     </Link>
                     <UserRowMenu user={u} place="list" onResult={onResult} onDeactivated={onDeactivated} />

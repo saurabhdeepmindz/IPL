@@ -36,11 +36,11 @@ interface CompanyRows {
 
 const A = { userId: 'user-a', employeeCode: '11111', companyCode: 'IPL', departmentId: null };
 const B = { userId: 'user-b', employeeCode: '22222', companyCode: 'IPLFB', departmentId: null };
-const HELPDESK = { 'helpdesk.phone': '+91 00000 00000', 'helpdesk.email': 'helpdesk@ipl.example', 'helpdesk.hours': 'Mon-Sat, 9:00-18:00', 'helpdesk.placeholder': 'true' } as Record<string, string>;
+const HELPDESK = { 'helpdesk.phone': '+91 00000 00000', 'helpdesk.email': 'helpdesk@ipl.example', 'helpdesk.hours': 'Mon-Sat, 9:00-18:00', 'helpdesk.placeholder': 'true', 'landing.order': 'ADMINISTRATOR,FINANCE,INITIATOR,PROCESSOR,AUDITOR,REPORT_VIEWER' } as Record<string, string>;
 
 async function make(byUser: Record<string, CompanyRows[]>) {
   const roles = { listCompaniesByUser: jest.fn(async (userId: string) => byUser[userId] ?? []) };
-  const users = { findByCode: jest.fn(async (code: string) => ({ employeeCode: code, fullName: code === '11111' ? 'User A' : 'User B' })) };
+  const users = { findByCode: jest.fn(async (code: string) => ({ employeeCode: code, fullName: code === '11111' ? 'User A' : 'User B', departmentName: code === '11111' ? 'Information Technology' : null, designationName: code === '11111' ? 'Senior Manager' : null })) };
   const module = await Test.createTestingModule({
     providers: [
       CompanySelectionService,
@@ -49,7 +49,7 @@ async function make(byUser: Record<string, CompanyRows[]>) {
       { provide: UserRepository, useValue: users },
       { provide: SettingsService, useValue: { get: (k: string) => HELPDESK[k] ?? '' } },
       { provide: SessionContextService, useValue: {} },
-      { provide: LandingResolver, useValue: {} },
+      LandingResolver,
       { provide: AuditService, useValue: {} },
     ],
   }).compile();
@@ -85,8 +85,8 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     });
     const profile = await service.profile(A);
     expect(profile.companies).toEqual([
-      { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'] },
-      { code: 'IPLFB', name: 'IPL second company', roles: ['Processor'] },
+      { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
+      { code: 'IPLFB', name: 'IPL second company', roles: ['Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
     ]);
   });
 
@@ -99,14 +99,26 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
       ],
     });
     const profile = await service.profile(A);
-    expect(profile.companies).toEqual([{ code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator'] }]);
+    expect(profile.companies).toEqual([{ code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator'], landing: { role: 'INITIATOR', route: '/landing/initiator' } }]);
+  });
+
+  /** @defect DEF-ADM-001 In plain words: supporting test. At 00:30 in India (19:00 UTC of the day before) the roles are read for the Indian day, so a role that starts today in India counts. */
+  it('reads the roles of the Indian day when it is still the day before in UTC', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-28T19:00:00Z'));
+    try {
+      const { service, roles } = await make({ 'user-a': [{ companyCode: 'IPL', companyName: 'Indian Potash Limited', roles: [initiator] }] });
+      await service.profile(A);
+      expect(roles.listCompaniesByUser).toHaveBeenCalledWith('user-a', new Date('2026-11-29T00:00:00Z'));
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   /** @story US-LGN03-001 @ac AC-US-LGN03-001-03 @subtask ST-LGN03-001-BE-03 In plain words: supporting test. The profile carries the name of the user and the year list with the current one marked. */
   it('adds the user name and the years', async () => {
     const { service } = await make({ 'user-a': [{ companyCode: 'IPL', companyName: 'Indian Potash Limited', roles: [initiator] }] });
     const profile = await service.profile(A);
-    expect(profile.user).toEqual({ employeeCode: '11111', fullName: 'User A' });
+    expect(profile.user).toEqual({ employeeCode: '11111', fullName: 'User A', department: 'Information Technology', designation: 'Senior Manager' });
     expect(profile.years).toHaveLength(3);
     expect(profile.years.filter((y) => y.current)).toHaveLength(1);
   });

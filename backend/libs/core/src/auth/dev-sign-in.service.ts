@@ -16,7 +16,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { UnauthenticatedAppException } from '@libs/common';
+import { startOfIndianDay, UnauthenticatedAppException } from '@libs/common';
 import { PrismaService } from '@libs/database';
 import { UserCompanyRoleRepository } from '@libs/organisation';
 import { AccessClaims } from './session-user.shape';
@@ -59,7 +59,7 @@ export class DevSignInService {
     const user = await this.prisma.raw.user.findUnique({ where: { employeeCode } });
     const fail = new UnauthenticatedAppException('UNAUTHENTICATED', 'Employee code or company is not valid');
     if (!user || user.status !== 'ACTIVE') throw fail;
-    const roles = await this.userRoles.listByUser(user.id, companyCode, new Date());
+    const roles = await this.userRoles.listByUser(user.id, companyCode, startOfIndianDay());
     if (!roles.some((r) => r.roleStatus === 'ACTIVE')) throw fail;
     const claims: AccessClaims = { sub: user.id, emp: user.employeeCode, company: companyCode, dept: user.departmentId };
     const accessToken = await this.jwt.signAsync(claims, { expiresIn: '15m' });

@@ -24,6 +24,7 @@ import { hf } from '@/hf/hf';
 import { HfIcon } from '@/hf/HfIcon';
 import { formatDay } from '@/lib/utils';
 import type { RoleHolder } from '../../types/role.types';
+import { ROUTES } from '@/constants/addressMap';
 
 interface RoleUsersTableProps {
   users: RoleHolder[];
@@ -95,7 +96,7 @@ export function RoleUsersTable({ users, sort = '', onSort }: RoleUsersTableProps
                   </span>
                   <span>
                     <b>
-                      <Link href={`/users/${u.employeeCode}`}>{u.name}</Link>
+                      <Link href={ROUTES.user(u.employeeCode)}>{u.name}</Link>
                     </b>
                     <small className={hf('mono')} style={{ fontSize: 'var(--fs-1)' }}>
                       {u.employeeCode}

@@ -15,6 +15,7 @@
  */
 
 import { NextResponse, type NextRequest } from 'next/server';
+import { legacyTarget } from '@/constants/addressMap';
 import { isPublic } from '@/constants/routes';
 
 export const SESSION_COOKIE = 'ams_session';
@@ -33,6 +34,12 @@ const ALWAYS_OPEN = ['/_next', '/favicon.ico'];
 export function proxy(request: NextRequest): NextResponse {
   const { pathname, search, searchParams } = request.nextUrl;
   if (ALWAYS_OPEN.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return NextResponse.next();
+  const moved = legacyTarget(pathname);
+  if (moved) {
+    const to = request.nextUrl.clone();
+    to.pathname = moved;
+    return NextResponse.redirect(to, 308);
+  }
   const signedIn = request.cookies.has(SESSION_COOKIE);
   if (isPublic(pathname)) {
     if (signedIn && pathname === '/login' && !searchParams.has('dev')) {

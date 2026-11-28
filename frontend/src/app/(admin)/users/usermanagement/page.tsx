@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/users`. In plain words: thin; the shell with its breadcrumb around UserListPage.
+ * Route `/users/usermanagement`. In plain words: thin; the shell with its breadcrumb around UserListPage.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0

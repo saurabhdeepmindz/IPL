@@ -3,7 +3,7 @@
  * @module  App
  *
  * @description
- * Route `/users/new`. In plain words: thin; the shell with its breadcrumb around UserForm.
+ * Route `/users/usermanagement/new`. In plain words: thin; the shell with its breadcrumb around UserForm.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -19,6 +19,7 @@
  */
 import { AdminShell } from '@/components/layout/AdminShell';
 import { UserForm } from '@/features/users/components/UserForm';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with its breadcrumb around the empty user form.
@@ -39,7 +40,7 @@ import { UserForm } from '@/features/users/components/UserForm';
  */
 export default function Page() {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: '/users' }, { label: 'Add user' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: ROUTES.userList }, { label: 'Add user' }]}>
       <UserForm />
     </AdminShell>
   );

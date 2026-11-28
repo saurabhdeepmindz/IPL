@@ -20,6 +20,7 @@
 
 import { AdminShell } from '@/components/layout/AdminShell';
 import { UserDetailRoute } from '@/features/users/components/UserDetailRoute';
+import { ROUTES } from '@/constants/addressMap';
 
 /**
  * Route file. In plain words: the shell with the breadcrumb Administration / User Management / details around the details page.
@@ -41,7 +42,7 @@ import { UserDetailRoute } from '@/features/users/components/UserDetailRoute';
  */
 export default function Page({ params }: { params: Promise<{ employeeCode: string }> }) {
   return (
-    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: '/users' }, { label: 'User details' }]}>
+    <AdminShell breadcrumbs={[{ label: 'Administration', href: '/dashboard' }, { label: 'User Management', href: ROUTES.userList }, { label: 'User details' }]}>
       <UserDetailRoute params={params} />
     </AdminShell>
   );

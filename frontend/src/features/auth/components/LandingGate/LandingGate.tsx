@@ -27,7 +27,7 @@ import { useSessionStore } from '@/store/session.store';
 import { hf } from '@/hf/hf';
 import { useMe } from '../../hooks/useMe';
 import { usePublicConfig } from '../../hooks/usePublicConfig';
-import { dashboardName } from '../../utils/landing.map';
+import { dashboardName, screenCode } from '../../utils/landing.map';
 import { AuthShell } from '../AuthShell';
 
 /** How long the page shows before it opens the landing page, in milliseconds (as in the design). */
@@ -87,12 +87,20 @@ export function LandingGate() {
             <dt>Company</dt>
             <dd>{company ? `${company.name} · ${company.code}` : user?.companyCode}</dd>
             <dt>Financial year</dt>
-            <dd>{user?.financialYear}</dd>
+            <dd>{user?.financialYear ? `FY ${user.financialYear}` : ''}</dd>
             <dt>Roles</dt>
             <dd>{company?.roles.join(', ')}</dd>
             <dt>Opens</dt>
             <dd>
               <b>{dashboardName(route)}</b>
+              {screenCode(route) ? (
+                <>
+                  {' '}
+                  <span className={hf('badge b-neutral plain')} data-testid="opening-code">
+                    {screenCode(route)}
+                  </span>
+                </>
+              ) : null}
             </dd>
           </dl>
           <div style={{ display: 'grid', gap: 'var(--spacing-md)' }}>

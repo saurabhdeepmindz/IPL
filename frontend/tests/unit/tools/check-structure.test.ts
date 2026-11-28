@@ -135,6 +135,25 @@ describe('structure checker (front end)', () => {
     expect(r).toContain('F13 src/features/users/services/buildTemplate.ts');
     expect(r).not.toContain('F13 src/features/users/services/users.service.ts');
   });
+  it('F18: a page address written by hand outside the address map is named; the map, an API path and the use of ROUTES are not', () => {
+    const cfg = { ...CONFIG, routeMap: { file: 'src/constants/addressMap.ts', prefixes: ['/users', '/roles', '/permissions', '/landing/opening'] } };
+    const files = {
+      ...GOOD,
+      'src/constants/addressMap.ts': "export const ROUTES = { userList: '/users/usermanagement' };\n",
+      'src/features/users/components/UserForm/UserForm.tsx': 'export const UserForm = () => <Link href="/users/new" />;\n',
+      'src/features/users/hooks/useGo.ts': "export const go = (router: R) => router.push('/roles');\n",
+      'src/features/users/hooks/useRight.ts': 'export const go = (router: R) => router.push(ROUTES.roleList);\n',
+      'src/features/users/services/users.service.ts': "export const f = () => api.get('/users');\n",
+      'src/features/users/utils/comment.ts': '/** the address `/users` is in the map */\nexport const x = 1;\n',
+    };
+    const r = checkStructure({ root: tree(files), config: cfg, allowlist: [] }).violations.map((v) => `${v.rule} ${v.key}`);
+    expect(r).toContain('F18 src/features/users/components/UserForm/UserForm.tsx');
+    expect(r).toContain('F18 src/features/users/hooks/useGo.ts');
+    expect(r).not.toContain('F18 src/constants/addressMap.ts');
+    expect(r).not.toContain('F18 src/features/users/hooks/useRight.ts');
+    expect(r).not.toContain('F18 src/features/users/services/users.service.ts');
+    expect(r).not.toContain('F18 src/features/users/utils/comment.ts');
+  });
   it('F11: a CSS module is named', () => {
     expect(rules(tree({ ...GOOD, 'src/features/users/components/UserForm/UserForm.module.css': '.a{}\n' }))).toContain('F11 src/features/users/components/UserForm/UserForm.module.css');
   });

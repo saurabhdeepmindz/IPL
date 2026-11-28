@@ -4,7 +4,7 @@
  *
  * @description
  * Structure checker of the front end. In plain words: reads the folders and the imports of `src` and fails when a rule of the structure document is broken (loose component file, kebab-case component folder, loose file in a feature root, wrong file name, a component or page that imports the HTTP client, a CSS module, import against the direction, import cycle between features, missing ignore entry). Known findings are listed in `structure-allowlist.json` with owner and reason; only new findings fail.
- * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F13, F14, G3, G4 and G5 are those of Section 0 of the structure document.
+ * Rules are in `structure.config.json`; the numbers F2, F4, F6, F7, F8, F11, F13, F14, F18, G3, G4 and G5 are those of Section 0 of the structure document.
  *
  * @author  Deepmindz AMS team
  * @version 0.1.0
@@ -119,6 +119,19 @@ export function checkStructure({ root, config, allowlist = [] }) {
   // F11: styling is Tailwind and tokens, no CSS modules
   for (const file of walk(join(R, 'src'))) {
     if (file.endsWith('.module.css')) add('F11', rel(file), 'no CSS modules: use Tailwind classes and the design tokens');
+  }
+
+  // F18: a page address of a guarded group is written only in the address map
+  if (config.routeMap && config.routeMap.prefixes && config.routeMap.prefixes.length > 0) {
+    const mapFile = config.routeMap.file;
+    const prefixes = config.routeMap.prefixes.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    const usage = new RegExp('(?:href|route|backHref|push|replace|redirect)\\b[^\\n]*?[\'"`](?:' + prefixes + ')(?![A-Za-z0-9_-])');
+    for (const file of walk(join(R, 'src')).filter((p) => /\.(ts|tsx)$/.test(p) && !p.endsWith('.d.ts'))) {
+      const r = rel(file);
+      if (r === mapFile || r.endsWith('.service.ts') || /\.(test|stories)\.tsx?$/.test(r)) continue;
+      const code = read(file).split(/\r?\n/).filter((l) => !/^\s*(\*|\/\/|\/\*)/.test(l));
+      if (code.some((l) => usage.test(l))) add('F18', r, `a page address is written by hand: use ROUTES from ${mapFile}`);
+    }
   }
 
   // imports: F7, G3 and the cycles

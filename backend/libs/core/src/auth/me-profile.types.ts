@@ -20,11 +20,18 @@
  * @status         built
  */
 
-/** One company the user can work in today, with the names of the user's roles in it. */
+/** The landing page chosen for the user: the role and the route of its page. */
+export interface LandingChoice {
+  role: string;
+  route: string;
+}
+
+/** One company the user can work in today, with the names of the user's roles in it and the landing page the user would get there (UX-LGN-15). */
 export interface MeCompany {
   code: string;
   name: string;
   roles: string[];
+  landing: LandingChoice;
 }
 
 /** One financial year of the list; the current one is marked. */
@@ -50,7 +57,7 @@ export interface HelpdeskInfo {
 
 /** What `CompanySelectionService.profile` collects. */
 export interface ProfileInput {
-  user: { employeeCode: string; fullName: string };
+  user: { employeeCode: string; fullName: string; department: string | null; designation: string | null };
   companies: MeCompany[];
   years: FinancialYearItem[];
   context: SessionContextView | null;
@@ -61,16 +68,13 @@ export interface ProfileInput {
 export interface MeProfile {
   employeeCode: string;
   name: string;
+  /** Department and designation of the user, or null (UX-LGN-13). */
+  department: string | null;
+  designation: string | null;
   companies: MeCompany[];
   financialYears: FinancialYearItem[];
   context: SessionContextView | null;
   helpdesk: HelpdeskInfo;
-}
-
-/** The landing page chosen for the user: the role and the route of its page. */
-export interface LandingChoice {
-  role: string;
-  route: string;
 }
 
 /** The body of API-ME-02. */

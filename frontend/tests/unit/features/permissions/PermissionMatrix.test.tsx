@@ -71,7 +71,7 @@ describe('US-ADM01-015 permission matrix (J01 to J05 and supporting)', () => {
     renderPage();
     expect(await screen.findByText('Same roles in every company')).toBeInTheDocument();
     const initiator = await screen.findByRole('columnheader', { name: /Initiator/ });
-    expect(within(initiator).getByRole('link', { name: 'Initiator' })).toHaveAttribute('href', '/roles/r1');
+    expect(within(initiator).getByRole('link', { name: 'Initiator' })).toHaveAttribute('href', '/users/rolemanagement/r1');
     expect(initiator).toHaveTextContent('12 users');
     expect(screen.getByRole('columnheader', { name: /Administrator/ })).toHaveTextContent('1 user');
     expect(screen.getByRole('rowheader', { name: 'Proposals' })).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe('US-ADM01-015 permission matrix (J01 to J05 and supporting)', () => {
     expect(screen.queryByRole('button', { name: 'Review and save' })).not.toBeInTheDocument();
     await userEvent.click(toggle('View users', 'Initiator'));
     expect(screen.getByRole('button', { name: 'Review and save' })).toBeEnabled();
-    expect(screen.getByRole('link', { name: 'Add role' })).toHaveAttribute('href', '/roles/new');
+    expect(screen.getByRole('link', { name: 'Add role' })).toHaveAttribute('href', '/users/rolemanagement/new');
   });
 
   /**

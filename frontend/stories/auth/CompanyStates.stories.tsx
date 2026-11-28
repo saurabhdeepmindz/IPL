@@ -45,9 +45,11 @@ const years = [
 const several: MeProfile = {
   employeeCode: '10234',
   name: 'R. Sharma',
+  department: 'Purchase',
+  designation: 'Manager',
   companies: [
-    { code: '1000', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'] },
-    { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Report Viewer'] },
+    { code: '1000', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
+    { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Report Viewer'], landing: { role: 'REPORT_VIEWER', route: '/landing/reports' } },
   ],
   financialYears: years,
   context: null,
@@ -58,7 +60,9 @@ const one: MeProfile = {
   ...several,
   employeeCode: '10345',
   name: 'S. Iyer',
-  companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Initiator'] }],
+  department: null,
+  designation: null,
+  companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Initiator'], landing: { role: 'INITIATOR', route: '/landing/initiator' } }],
 };
 
 /** A query client that already holds the public settings and the profile, so the page never calls the network. */

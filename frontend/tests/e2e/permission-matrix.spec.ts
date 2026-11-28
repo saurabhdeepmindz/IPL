@@ -28,7 +28,7 @@ async function signIn(page: Page) {
   await page.getByLabel(/Employee code/).fill('10001');
   await page.getByLabel(/Company/).fill('IPL');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL('**/roles');
+  await page.waitForURL('**/users/rolemanagement');
   await expect(page.getByTestId('roles-table')).toBeVisible();
 }
 

@@ -18,19 +18,15 @@
  * @status         built
  */
 
-import { BadRequestAppException } from '@libs/common';
+import { BadRequestAppException, startOfIndianDay } from '@libs/common';
 import { Prisma, PrismaService } from '@libs/database';
 import { RoleCellInput, RoleRecord } from './contract';
 
 /** A role row as Prisma returns it. */
 type Role = Prisma.RoleGetPayload<Record<string, never>>;
 
-/** The start of today in UTC, the way the date columns are compared. */
-export const startOfToday = (): Date => {
-  const d = new Date();
-  d.setUTCHours(0, 0, 0, 0);
-  return d;
-};
+/** The start of today in India (IST), the way the date columns are compared (DEF-ADM-001). */
+export const startOfToday = (): Date => startOfIndianDay();
 
 /** Makes a role code from a name: upper case, other characters to underscores, at most 30 characters including the suffix. */
 export const codeFrom = (name: string, suffix = ''): string =>
