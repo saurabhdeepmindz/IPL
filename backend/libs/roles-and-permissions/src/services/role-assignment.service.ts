@@ -20,7 +20,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@libs/audit';
-import { ForbiddenAppException, NotFoundAppException, startOfIndianDay } from '@libs/common';
+import { ForbiddenAppException, NotFoundAppException, startOfIndianDay, UnitOfWork } from '@libs/common';
 import { RoleStatus } from '@libs/database';
 import { UserCompanyRoleRepository } from '@libs/organisation';
 import { UserRepository } from '@libs/users';
@@ -80,6 +80,7 @@ export class RoleAssignmentService {
     private readonly users: UserRepository,
     private readonly cache: PermissionCacheInvalidator,
     private readonly audit: AuditService,
+    private readonly unit: UnitOfWork,
   ) {}
 
   /**
@@ -155,10 +156,13 @@ export class RoleAssignmentService {
     const fresh = good.filter((u) => !already.has(u.id));
     if (fresh.length === 0) return { assigned: 0 };
     const rows = fresh.map((u) => ({ userId: u.id, roleId: input.roleId, companyCode: input.companyCode, validFrom: input.validFrom, assignedBy }));
-    const assigned = await this.holders.insertMany(rows);
-    for (const u of fresh) await this.cache.clearUser(u.id);
     const after = { companyCode: input.companyCode, validFrom: input.validFrom.toISOString().slice(0, 10), employeeCodes: fresh.map((u) => u.employeeCode) };
-    await this.audit.recordChange({ actor, entity: 'Role', entityKey: input.roleId, after, reason: input.reason });
-    return { assigned };
+    // DEF-SEC-004: the assignments and their audit entry are one unit
+    return this.unit.run(async () => {
+      const assigned = await this.holders.insertMany(rows);
+      for (const u of fresh) await this.cache.clearUser(u.id);
+      await this.audit.recordChange({ actor, entity: 'Role', entityKey: input.roleId, after, reason: input.reason });
+      return { assigned };
+    });
   }
 }

@@ -151,7 +151,7 @@ export class RoleDatabaseRepository extends RoleRepository {
    * @returns The created role
    */
   async createWithCells(fields: RoleFields, cells: RoleCellInput[]): Promise<RoleRecord> {
-    const role = await this.prisma.db.$transaction(async (tx) => {
+    const role = await this.prisma.transaction(async (tx) => {
       const created = await tx.role.create({ data: { ...fields, code: await freeCode(tx, fields.name), type: 'CUSTOM' } });
       await writeCells(tx, created.id, cells);
       return created;
@@ -183,7 +183,7 @@ export class RoleDatabaseRepository extends RoleRepository {
    * @returns The updated role
    */
   async updateWithCells(roleId: string, fields: RoleFields, cells: RoleCellInput[] | null): Promise<RoleRecord> {
-    const role = await this.prisma.db.$transaction(async (tx) => {
+    const role = await this.prisma.transaction(async (tx) => {
       const updated = await tx.role.update({ where: { id: roleId }, data: fields });
       if (cells !== null) await writeCells(tx, roleId, cells);
       return updated;

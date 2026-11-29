@@ -41,7 +41,7 @@ describe('Unit tests of the users command service (Jest)', () => {
     otp = new FakeOtpService();
     audit = { recordChange: jest.fn().mockResolvedValue('audit-1') };
     const validator = new UserInputValidator(new FakeMasters() as never, reads as never);
-    service = new UsersCommandService(reads as never, writes as never, validator, otp as never, audit as never);
+    service = new UsersCommandService(reads as never, writes as never, validator, otp as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   const fieldsOf = async (promise: Promise<unknown>): Promise<string[]> => {

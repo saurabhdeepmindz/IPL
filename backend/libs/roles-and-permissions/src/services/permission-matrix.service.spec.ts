@@ -39,7 +39,7 @@ describe('PermissionMatrixService', () => {
     cache = { clearAll: jest.fn().mockResolvedValue(undefined) };
     audit = { recordChange: jest.fn().mockResolvedValue('audit-1') };
     const analyzer = new MatrixChangeAnalyzer(roles as never, cells as never);
-    service = new PermissionMatrixService(roles as never, cells as never, versions as never, analyzer, cache as never, audit as never);
+    service = new PermissionMatrixService(roles as never, cells as never, versions as never, analyzer, cache as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   const save = (changes: Parameters<PermissionMatrixService['save']>[0]['changes'], extra: object = {}, version = '3') =>

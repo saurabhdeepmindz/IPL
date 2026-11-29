@@ -11,10 +11,10 @@
  *
  * @story         US-SEC01-016
  * @subtask       ST-SEC01-016-FE-01, ST-SEC01-016-FE-03
- * @lld           LLD-EPIC-SEC-01 v0.8 §6.19
- * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
+ * @lld           LLD-EPIC-SEC-01 v0.9 §6.19
+ * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
  * @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/e2e/security/integrity-attributes.spec.ts
- * @lld-synced    v0.8
+ * @lld-synced    v0.9
  * @status        built
  */
 
@@ -37,7 +37,7 @@ const SRC = path.resolve(__dirname, '../../../src');
    *   epics:     EPIC-SEC-01
    *   stories:   US-SEC01-016
    *   workflows: none (platform)
-   *   lld:       LLD-EPIC-SEC-01 v0.8 section 6.19
+   *   lld:       LLD-EPIC-SEC-01 v0.9 section 6.19
  * @owasp A08 AC-SEC-PLT-53  (SC-A08-05)
  */
 test.describe('IntegrityAttributeTests (US-SEC01-016)', () => {
@@ -50,7 +50,7 @@ test.describe('IntegrityAttributeTests (US-SEC01-016)', () => {
    * @story     US-SEC01-016
    * @subtask   ST-SEC01-016-FE-01
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.8 §6.19
+   * @lld       LLD-EPIC-SEC-01 v0.9 §6.19
    * @ac        AC-US-SEC01-016-01
    * @owasp A08 AC-SEC-PLT-53  (SC-A08-05)
    * @tc        TC-SEC01-016-S01
@@ -82,7 +82,7 @@ test.describe('IntegrityAttributeTests (US-SEC01-016)', () => {
    * @story     US-SEC01-016
    * @subtask   ST-SEC01-016-FE-02
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.8 §6.19
+   * @lld       LLD-EPIC-SEC-01 v0.9 §6.19
    * @ac        AC-US-SEC01-016-01
    * @owasp A08 AC-SEC-PLT-53  (SC-A08-05)
    * @tc        TC-SEC01-016-S01

@@ -47,7 +47,7 @@ describe('RoleAssignmentService', () => {
     cells = new FakeCellRepo();
     cache = { clearUser: jest.fn().mockResolvedValue(undefined) };
     audit = { recordChange: jest.fn().mockResolvedValue('audit-1') };
-    service = new RoleAssignmentService(new AssignRoleRepo() as never, cells as never, holders as never, new FakeUsers() as never, cache as never, audit as never);
+    service = new RoleAssignmentService(new AssignRoleRepo() as never, cells as never, holders as never, new FakeUsers() as never, cache as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   /**

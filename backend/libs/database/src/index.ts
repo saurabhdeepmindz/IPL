@@ -19,3 +19,5 @@ export * from './company-context';
 export * from './extensions/company-filter.extension';
 export * from './generated/enums';
 export { Prisma } from './generated/client';
+export * from './transaction-context';
+export * from './prisma-unit-of-work';

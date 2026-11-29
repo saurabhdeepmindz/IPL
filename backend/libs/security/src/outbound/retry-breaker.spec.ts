@@ -11,10 +11,10 @@
  *
  * @story          US-SEC01-013
  * @subtask        ST-SEC01-013-BE-03
- * @lld            LLD-EPIC-SEC-01 v0.8 §6.16
- * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
+ * @lld            LLD-EPIC-SEC-01 v0.9 §6.16
+ * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
  * @pseudo-source  docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/security/src/outbound/retry-breaker.spec.ts
- * @lld-synced     v0.8
+ * @lld-synced     v0.9
  * @status         built
  */
 

@@ -15,6 +15,8 @@
 
 import { Global, Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
+import { UnitOfWork } from '@libs/common';
+import { PrismaUnitOfWork } from './prisma-unit-of-work';
 
 /**
  * Nest module of the database library.
@@ -30,5 +32,5 @@ import { PrismaService } from './prisma.service';
  *   lld:       LLD-EPIC-ADM-01 v0.5 section 6.0
  */
 @Global()
-@Module({ providers: [PrismaService], exports: [PrismaService] })
+@Module({ providers: [PrismaService, { provide: UnitOfWork, useClass: PrismaUnitOfWork }], exports: [PrismaService, UnitOfWork] })
 export class DatabaseModule {}

@@ -36,7 +36,7 @@ describe('Unit tests of the row check (Jest)', () => {
     otp = new FakeOtpService();
     audit = { recordChange: jest.fn().mockResolvedValue('audit-1') };
     const validator = new UserInputValidator(new FakeMasters() as never, reads as never);
-    service = new UsersCommandService(reads as never, writes as never, validator, otp as never, audit as never);
+    service = new UsersCommandService(reads as never, writes as never, validator, otp as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   /**

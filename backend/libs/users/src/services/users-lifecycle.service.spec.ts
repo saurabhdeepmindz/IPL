@@ -48,7 +48,7 @@ describe('UsersLifecycleService (story 007)', () => {
     writes = new FakeWrites();
     otp = new FakeOtpService();
     audit = { recordChange: jest.fn().mockResolvedValue('audit-1') };
-    service = new UsersLifecycleService(users as never, writes as never, workflow as never, delegation as never, sessions as never, otp as never, audit as never);
+    service = new UsersLifecycleService(users as never, writes as never, workflow as never, delegation as never, sessions as never, otp as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   /**

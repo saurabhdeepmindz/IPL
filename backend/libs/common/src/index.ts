@@ -24,3 +24,4 @@ export * from './errors/session-ended.exception';
 export * from './pagination/list-query';
 export * from './logging/masking.helper';
 export * from './logging/log-value.encoder';
+export * from './transaction/unit-of-work';

@@ -11,10 +11,10 @@ Static tests. In plain words: no operating-system command from input and no obje
 
 @story         US-SEC01-015
 @subtask       ST-SEC01-015-BE-04, ST-SEC01-015-BE-06
-@lld           LLD-EPIC-SEC-01 v0.8 §6.18
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
+@lld           LLD-EPIC-SEC-01 v0.9 §6.18
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/static/test_no_shell_no_unsafe_restore.py
-@lld-synced    v0.8
+@lld-synced    v0.9
 @status        built
 """
 
