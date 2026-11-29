@@ -11,10 +11,10 @@ Cookie tests. In plain words: the refresh cookie is locked down and a sign-in al
 
 @story         US-SEC01-014
 @subtask       ST-SEC01-014-BE-03, ST-SEC01-014-BE-06
-@lld           LLD-EPIC-SEC-01 v0.9 §6.17
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+@lld           LLD-EPIC-SEC-01 v0.10 §6.17
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/api/test_security_cookies.py
-@lld-synced    v0.9
+@lld-synced    v0.10
 @status        built
 """
 

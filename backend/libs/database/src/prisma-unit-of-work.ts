@@ -12,11 +12,11 @@
  * @defect         DEF-SEC-004
  * @story          US-SEC01-013
  * @subtask        ST-SEC01-013-BE-02
- * @lld            LLD-EPIC-SEC-01 v0.9 §6.16
- * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+ * @lld            LLD-EPIC-SEC-01 v0.10 §6.16
+ * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
  * @pseudo-source  docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/database/src/prisma-unit-of-work.ts
  * @owasp A04 AC-SEC-PLT-46  (SC-A04-06)
- * @lld-synced     v0.9
+ * @lld-synced     v0.10
  * @status         built
  */
 
@@ -33,7 +33,7 @@ import { PrismaService } from './prisma.service';
  *   epics:     EPIC-SEC-01
  *   stories:   US-SEC01-013
  *   workflows: none (platform)
- *   lld:       LLD-EPIC-SEC-01 v0.9 section 6.16
+ *   lld:       LLD-EPIC-SEC-01 v0.10 section 6.16
  * @owasp A04 AC-SEC-PLT-46  (SC-A04-06)
  */
 @Injectable()
@@ -51,7 +51,7 @@ export class PrismaUnitOfWork extends UnitOfWork {
    * @story     US-SEC01-013
    * @subtask   ST-SEC01-013-BE-02
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.9 §6.16
+   * @lld       LLD-EPIC-SEC-01 v0.10 §6.16
    * @ac        AC-US-SEC01-013-02
    * @owasp A04 AC-SEC-PLT-46  (SC-A04-06)
    * @status    built

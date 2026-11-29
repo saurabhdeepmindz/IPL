@@ -123,9 +123,13 @@ def test_tc_sec01_009_s07():
     @story US-SEC01-009
     @ac AC-SEC-PLT-32
     @subtask ST-SEC01-009-IN-07
-    In plain words: changes are reviewed before they reach the main branch and images are built only by the pipeline.
+    In plain words: images are built only by the pipeline (the review rule of the main branch is read from the repository host by the check of TC-SEC01-017-S04).
     """
-    pytest.skip("TBD-SEC01-04: needs the repository settings (reviews) and the pipeline file, whose place Saurabh has still to say (B-06)")
+    jenkinsfile = SOURCE / "Jenkinsfile"
+    assert jenkinsfile.is_file(), "no Jenkinsfile at the root of the source repository (decision B-06)"
+    text = jenkinsfile.read_text(encoding="utf-8")
+    assert text.count("docker build") == 1 and "stage('imageBuild')" in text, "images are built only in the imageBuild stage of the pipeline"
+    # the review rule of the main branch is read from the repository host by TestProtectedBuild (TC-SEC01-017-S04) in the stage repositoryRules
 
 
 def test_tc_sec01_009_s08():

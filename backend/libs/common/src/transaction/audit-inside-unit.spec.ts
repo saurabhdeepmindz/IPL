@@ -12,10 +12,10 @@
  * @defect         DEF-SEC-004
  * @story          US-SEC01-013
  * @subtask        ST-SEC01-013-BE-02
- * @lld            LLD-EPIC-SEC-01 v0.9 §6.16
- * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+ * @lld            LLD-EPIC-SEC-01 v0.10 §6.16
+ * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
  * @pseudo-source  docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/common/src/transaction/audit-inside-unit.spec.ts
- * @lld-synced     v0.9
+ * @lld-synced     v0.10
  * @status         built
  */
 

@@ -11,10 +11,10 @@ Log store test. In plain words: logs go to one protected store and are kept for 
 
 @story         US-SEC01-017
 @subtask       ST-SEC01-017-IN-05, ST-SEC01-017-IN-07
-@lld           LLD-EPIC-SEC-01 v0.9 §6.20
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+@lld           LLD-EPIC-SEC-01 v0.10 §6.20
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/config/test_log_store.py
-@lld-synced    v0.9
+@lld-synced    v0.10
 @status        built
 """
 

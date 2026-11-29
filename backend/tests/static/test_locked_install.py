@@ -11,10 +11,10 @@ Locked install test. In plain words: installs use the lock file and the approved
 
 @story         US-SEC01-017
 @subtask       ST-SEC01-017-IN-03, ST-SEC01-017-IN-07
-@lld           LLD-EPIC-SEC-01 v0.9 §6.20
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+@lld           LLD-EPIC-SEC-01 v0.10 §6.20
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/static/test_locked_install.py
-@lld-synced    v0.9
+@lld-synced    v0.10
 @status        built
 """
 
@@ -72,9 +72,10 @@ class TestLockedInstall:
     def test_pipeline_stage_is_in_place(self):
         """@tc TC-SEC01-017-S03 @story US-SEC01-017 @ac AC-US-SEC01-017-03 @subtask ST-SEC01-017-IN-03
         @owasp A06 AC-SEC-PLT-49  (SC-A06-04)
-        In plain words: the pipeline stage `lockedInstall` exists in the pipeline file (named skip until the place of that file is given, B-06).
+        In plain words: the pipeline stage `lockedInstall` exists in the Jenkinsfile at the root of the source repository and installs with `npm ci`.
         """
-        jenkinsfiles = [p for p in (ROOT / "Jenkinsfile", REPO / "Jenkinsfile", REPO.parent / "Jenkinsfile") if p.exists()]
-        if not jenkinsfiles:
-            pytest.skip("named skip: no Jenkinsfile exists yet; its place is open (B-06, TBD-SEC01-04); the stage text is in the pseudo-code Jenkinsfile")
-        assert "lockedInstall" in jenkinsfiles[0].read_text(encoding="utf-8")
+        jenkinsfile = REPO / "Jenkinsfile"
+        assert jenkinsfile.is_file(), "there is no Jenkinsfile at the root of the source repository (decision B-06)"
+        text = jenkinsfile.read_text(encoding="utf-8")
+        stage = text[text.index("stage('lockedInstall')"):]
+        assert "npm ci" in stage.split("stage('")[1] or "npm ci" in stage[:600]

@@ -11,10 +11,10 @@
  *
  * @story          US-SEC01-015
  * @subtask        ST-SEC01-015-BE-02
- * @lld            LLD-EPIC-SEC-01 v0.9 §6.18
- * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
+ * @lld            LLD-EPIC-SEC-01 v0.10 §6.18
+ * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.10.md
  * @pseudo-source  docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/mailman/src/mail-header.cleaner.spec.ts
- * @lld-synced     v0.9
+ * @lld-synced     v0.10
  * @status         built
  */
 
