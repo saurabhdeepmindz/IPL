@@ -26,7 +26,8 @@ import { PrismaService } from '@libs/database';
 import { AmsApisModule } from '@app/ams-apis/module';
 
 const stamp = Date.now().toString(36).slice(-5);
-const digits = String(Date.now() % 1000).padStart(3, '0');
+// a reserved range of its own (6xxxx), random for each run, so no other spec or test ever shares the prefix
+const digits = `6${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
 
 describe('ST-ADM01-003-BE-01 user write routes (C02 to C04)', () => {
   let app: INestApplication;

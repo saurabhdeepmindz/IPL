@@ -27,7 +27,7 @@ const { ModulesContainer, NestFactory } = require('@nestjs/core');
 const ROOT = join(__dirname, '..');
 const APPS = [
   { name: 'ams-apis', file: 'dist/apps/ams-apis/apps/ams-apis/src/module.js', cls: 'AmsApisModule', global: true },
-  { name: 'auth-apis', file: 'dist/apps/auth-apis/apps/auth-apis/src/module.js', cls: 'AuthApisModule', global: false },
+  { name: 'auth-apis', file: 'dist/apps/auth-apis/apps/auth-apis/src/module.js', cls: 'AuthApisModule', global: true },
 ];
 const METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'ALL', 'OPTIONS', 'HEAD'];
 const KEYS = { public: 'ams:public-route', session: 'ams:session-route', permission: 'ams:require-permission' };
@@ -56,7 +56,7 @@ async function list(app) {
       const isPublic = mark(KEYS.public) === true;
       const permission = mark(KEYS.permission) ?? null;
       const session = mark(KEYS.session) === true;
-      // ams-apis has global guards: a route is protected unless it is marked public. auth-apis has none: a route is protected only by its own guard.
+      // both APIs deny by default: a route is protected unless it is marked public (auth-apis: or has a guard of its own, which the deny-by-default guard leaves to it)
       const protectedRoute = app.global ? !isPublic : guards.length > 0;
       rows.push({ app: app.name, method: METHODS[method] ?? String(method), path: joinPath(base, own), public: isPublic, session, permission, guards, protected: protectedRoute, handler: `${metatype.name}.${name}` });
     }

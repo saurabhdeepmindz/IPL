@@ -26,7 +26,7 @@ import { Body, Controller, Get, HttpCode, Post, Query, Req, Res } from '@nestjs/
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import { okResponse } from '@libs/common';
-import { IdentityProviderUnavailableException, LocalSignInService, NextStep, SessionService, SsoSignInService } from '@libs/core';
+import { IdentityProviderUnavailableException, LocalSignInService, NextStep, SessionService, SsoSignInService, Public } from '@libs/core';
 import { SettingsService } from '@libs/settings';
 import { SignInDto } from '../../dtos/sign-in/sign-in.dto';
 import { PublicConfigTransformer } from '../../transformer/public-config.transformer';
@@ -58,6 +58,7 @@ export class AuthController {
   ) {}
 
   /** API-AUTH-01: signs in with employee code and password. @story US-LGN01-001 */
+  @Public()
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body() dto: SignInDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -67,6 +68,7 @@ export class AuthController {
   }
 
   /** API-AUTH-02: starts the single sign-on round trip. @story US-LGN01-002 */
+  @Public()
   @Get('sso/start')
   async ssoStart(@Query('returnTo') returnTo: string | undefined, @Res() res: Response): Promise<void> {
     try {
@@ -78,6 +80,7 @@ export class AuthController {
   }
 
   /** API-AUTH-03: finishes the round trip and starts the session. @story US-LGN01-002 */
+  @Public()
   @Get('sso/callback')
   async ssoCallback(@Query() query: Record<string, string>, @Res() res: Response): Promise<void> {
     const result = await this.sso.complete(query);
@@ -88,6 +91,7 @@ export class AuthController {
   }
 
   /** API-AUTH-04: renews the access token; the refresh token rotates. @story US-LGN01-003 */
+  @Public()
   @Post('refresh')
   @HttpCode(200)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -102,6 +106,7 @@ export class AuthController {
   }
 
   /** API-AUTH-05: the settings the sign-in page needs before sign-in. @story US-LGN01-004 */
+  @Public()
   @Get('public-config')
   publicConfig() {
     const appEnv = this.config.get<string>('APP_ENV') ?? 'dev';

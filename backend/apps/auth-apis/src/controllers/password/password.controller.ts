@@ -24,7 +24,7 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { okResponse } from '@libs/common';
-import { PasswordResetRequestService, PasswordResetService, TemporaryPasswordChangeService } from '@libs/core';
+import { PasswordResetRequestService, PasswordResetService, TemporaryPasswordChangeService, Public } from '@libs/core';
 import { ChangeTemporaryPasswordDto } from '../../dtos/password/change-temporary-password.dto';
 import { ForgotPasswordDto } from '../../dtos/password/forgot-password.dto';
 import { ResetPasswordDto } from '../../dtos/password/reset-password.dto';
@@ -52,6 +52,7 @@ export class PasswordController {
   ) {}
 
   /** API-PWD-01: asks for a reset link; the answer is the same for every pair. */
+  @Public()
   @Post('forgot')
   @HttpCode(202)
   async forgot(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
@@ -59,12 +60,14 @@ export class PasswordController {
   }
 
   /** API-PWD-02: checks that a link is still valid. */
+  @Public()
   @Get('reset/:token')
   async checkLink(@Param('token') token: string) {
     return okResponse(await this.resets.checkLink(token));
   }
 
   /** API-PWD-03: sets a new password with a link. */
+  @Public()
   @Post('reset')
   @HttpCode(200)
   async reset(@Body() dto: ResetPasswordDto) {

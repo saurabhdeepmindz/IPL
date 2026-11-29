@@ -26,7 +26,8 @@ import { UsersModule } from '../module';
 import { UserInput } from './user-input-validator';
 import { UsersCommandService } from './users-command.service';
 
-const digits = String(Date.now() % 1000).padStart(3, '0');
+// a reserved range of its own (3xxxx), random for each run, so no other spec or test ever shares the prefix
+const digits = `3${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
 const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('UsersCommandService.bulkCreate on the real database (supporting test, ST-ADM01-009-IN-01)', () => {
