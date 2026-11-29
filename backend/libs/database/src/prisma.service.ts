@@ -19,6 +19,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { readEnv } from '@config';
 import { PrismaClient } from './generated/client';
 import { companyFilterExtension } from './extensions/company-filter.extension';
+import { TransactionClient, TransactionContext } from './transaction-context';
 
 /**
  * Database service.
@@ -38,13 +39,36 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   /** Client without the company filter. Seeds and the audit service only. */
   readonly raw: PrismaClient;
-  /** Client filtered by the session company. */
-  readonly db: ReturnType<PrismaClient['$extends']> & PrismaClient;
+  /** The client filtered by the session company (the one repositories use through `db`). */
+  private readonly extended: ReturnType<PrismaClient['$extends']> & PrismaClient;
 
   constructor() {
     const adapter = new PrismaPg({ connectionString: readEnv('DATABASE_URL') });
     this.raw = new PrismaClient({ adapter });
-    this.db = this.raw.$extends(companyFilterExtension) as unknown as PrismaService['db'];
+    this.extended = this.raw.$extends(companyFilterExtension) as unknown as PrismaService['extended'];
+  }
+
+  /**
+   * Client filtered by the session company.
+   *
+   * In plain words: inside a unit of work this is the open transaction, so a read after a write of the same action sees the write (DEF-SEC-004); otherwise it is the normal client.
+   */
+  get db(): ReturnType<PrismaClient['$extends']> & PrismaClient {
+    return (TransactionContext.current() as unknown as PrismaService['extended'] | undefined) ?? this.extended;
+  }
+
+  /**
+   * Run database work in one transaction.
+   *
+   * In plain words: inside a unit of work this joins the open transaction; alone it opens its own, exactly as `db.$transaction` did before (DEF-SEC-004).
+   *
+   * @param fn Work to run with the transaction client
+   * @returns Whatever `fn` returns
+   */
+  async transaction<T>(fn: (tx: TransactionClient) => Promise<T>): Promise<T> {
+    const open = TransactionContext.current();
+    if (open) return fn(open);
+    return this.extended.$transaction((tx) => TransactionContext.run(tx as never, () => fn(tx as never)));
   }
 
   /**

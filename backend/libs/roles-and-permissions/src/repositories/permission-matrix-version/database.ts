@@ -98,7 +98,7 @@ export class PermissionMatrixVersionDatabaseRepository extends PermissionMatrixV
    */
   async commit(expectedVersion: number, writes: CellWrite[], savedBy: string, reason: string): Promise<number> {
     try {
-      return await this.prisma.db.$transaction(async (tx) => {
+      return await this.prisma.transaction(async (tx) => {
         const max = await tx.permissionMatrixVersion.aggregate({ _max: { version: true } });
         if ((max._max.version ?? 0) !== expectedVersion) throw new StaleMatrixException();
         for (const w of writes) {

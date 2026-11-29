@@ -37,7 +37,7 @@ describe('RolesService', () => {
     roles = new FakeRoleRepo();
     cells = new FakeCellRepo();
     audit = { recordChange: jest.fn().mockResolvedValue(undefined) };
-    service = new RolesService(roles as never, cells as never, audit as never);
+    service = new RolesService(roles as never, cells as never, audit as never, { run: <T>(fn: () => Promise<T>) => fn() } as never);
   });
 
   /**

@@ -12,10 +12,10 @@
  * @epic           EPIC-SEC-01
  * @story          US-SEC01-017
  * @subtask        ST-SEC01-017-IN-02
- * @lld            LLD-EPIC-SEC-01 v0.8 §6.20
- * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
+ * @lld            LLD-EPIC-SEC-01 v0.9 §6.20
+ * @lld-file       docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
  * @pseudo-source  docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/scripts/make-component-list.js
- * @lld-synced     v0.8
+ * @lld-synced     v0.9
  * @owasp A06 AC-SEC-PLT-48  (SC-A06-03)
  * @status         built
  *

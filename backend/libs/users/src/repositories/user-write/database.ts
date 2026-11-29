@@ -71,7 +71,7 @@ export class UserWriteDatabaseRepository extends UserWriteRepository implements 
    * @returns The created user
    */
   async create(data: NewUser, assignments: UserAssignment[]): Promise<UserRecord> {
-    const id = await this.prisma.db.$transaction(async (tx) => {
+    const id = await this.prisma.transaction(async (tx) => {
       const user = await tx.user.create({ data: { ...data, status: 'ACTIVE' } });
       await this.roles.replaceForUser(user.id, assignments.map((a) => ({ ...a, userId: user.id })), tx as unknown as DbTransaction);
       return user.id;
@@ -104,7 +104,7 @@ export class UserWriteDatabaseRepository extends UserWriteRepository implements 
    */
   async update(employeeCode: string, data: Partial<NewUser> & { newEmployeeCode?: string }, assignments: UserAssignment[] | null): Promise<UserRecord> {
     const { newEmployeeCode, ...fields } = data;
-    const id = await this.prisma.db.$transaction(async (tx) => {
+    const id = await this.prisma.transaction(async (tx) => {
       const user = await tx.user.update({ where: { employeeCode }, data: { ...fields, ...(newEmployeeCode ? { employeeCode: newEmployeeCode } : {}) } });
       if (assignments) await this.roles.replaceForUser(user.id, assignments.map((a) => ({ ...a, userId: user.id })), tx as unknown as DbTransaction);
       return user.id;

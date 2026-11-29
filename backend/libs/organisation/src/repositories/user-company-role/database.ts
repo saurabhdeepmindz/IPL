@@ -178,7 +178,7 @@ export class UserCompanyRoleDatabaseRepository extends UserCompanyRoleRepository
    * @returns The number written
    */
   async insertMany(rows: NewAssignment[]): Promise<number> {
-    return this.prisma.db.$transaction(async (tx) => {
+    return this.prisma.transaction(async (tx) => {
       const written = await tx.userCompanyRole.createMany({ data: rows.map((r) => ({ ...r, validTo: r.validTo ?? null })) });
       return written.count;
     });
@@ -210,7 +210,7 @@ export class UserCompanyRoleDatabaseRepository extends UserCompanyRoleRepository
   async replaceForUser(userId: string, rows: NewAssignment[], tx?: DbTransaction): Promise<void> {
     const run = (client: DbTransaction) => replaceRows(client, userId, rows);
     if (tx) return run(tx);
-    return this.prisma.db.$transaction((inner) => run(inner as unknown as DbTransaction));
+    return this.prisma.transaction((inner) => run(inner as unknown as DbTransaction));
   }
 }
 

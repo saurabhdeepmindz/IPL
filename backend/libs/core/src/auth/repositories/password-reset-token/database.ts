@@ -41,7 +41,7 @@ export class PasswordResetTokenDatabaseRepository extends PasswordResetTokenRepo
   }
 
   async issue(userId: string, tokenHash: string): Promise<void> {
-    await this.prisma.db.$transaction(async (tx) => {
+    await this.prisma.transaction(async (tx) => {
       await tx.passwordResetToken.updateMany({ where: { userId, usedAt: null, replacedAt: null }, data: { replacedAt: new Date() } });
       await tx.passwordResetToken.create({ data: { userId, tokenHash } });
     });

@@ -15,7 +15,7 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { Prisma, PrismaService } from '@libs/database';
+import { Prisma, PrismaService, TransactionContext } from '@libs/database';
 import { AuditChain, GENESIS_HASH } from '../../audit-chain';
 import { AuditEntry, AuditLogRepository, AuditRow } from './contract';
 
@@ -55,7 +55,7 @@ export class AuditLogDatabaseRepository extends AuditLogRepository {
    */
   async add(row: AuditRow): Promise<string> {
     const chain = row.companyCode ?? 'GLOBAL';
-    return this.prisma.raw.$transaction(async (tx) => {
+    const write = async (tx: Prisma.TransactionClient): Promise<string> => {
       await tx.$executeRaw`INSERT INTO audit_chain_head (chain, last_hash, updated_at) VALUES (${chain}, ${GENESIS_HASH}, now()) ON CONFLICT (chain) DO NOTHING`;
       const heads = await tx.$queryRaw<{ last_hash: string }[]>`SELECT last_hash FROM audit_chain_head WHERE chain = ${chain} FOR UPDATE`;
       const prevHash = heads[0].last_hash;
@@ -82,7 +82,10 @@ export class AuditLogDatabaseRepository extends AuditLogRepository {
       });
       await tx.$executeRaw`UPDATE audit_chain_head SET last_hash = ${entryHash}, updated_at = now() WHERE chain = ${chain}`;
       return created.id;
-    });
+    };
+    // DEF-SEC-004: inside a unit of work the audit row joins the transaction of the action; alone it opens its own
+    const open = TransactionContext.current();
+    return open ? write(open) : this.prisma.raw.$transaction(write);
   }
 
   async listFor(entity: string, entityKey: string, limit: number): Promise<AuditEntry[]> {

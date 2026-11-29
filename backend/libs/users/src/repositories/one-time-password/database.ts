@@ -64,7 +64,7 @@ export class OneTimePasswordDatabaseRepository extends OneTimePasswordRepository
    * @returns Nothing
    */
   async replace(userId: string, hash: string): Promise<void> {
-    await this.prisma.db.$transaction(async (tx) => {
+    await this.prisma.transaction(async (tx) => {
       await tx.oneTimePassword.updateMany({ where: { userId, usedAt: null }, data: { usedAt: new Date() } });
       await tx.oneTimePassword.create({ data: { userId, hash } });
       // The one-time password is also the password the user signs in with until it is changed (found while building EPIC-LGN-02).

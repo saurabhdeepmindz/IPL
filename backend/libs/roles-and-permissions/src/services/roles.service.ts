@@ -20,7 +20,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@libs/audit';
-import { NotFoundAppException } from '@libs/common';
+import { NotFoundAppException, UnitOfWork } from '@libs/common';
 import { RoleStatus } from '@libs/database';
 import { RoleCellInput, RoleFields, RoleFilter, RoleRecord, RoleRepository } from '../repositories/role';
 import { RolePermissionRepository } from '../repositories/role-permission';
@@ -50,6 +50,7 @@ export class RolesService {
     private readonly roles: RoleRepository,
     private readonly cells: RolePermissionRepository,
     private readonly audit: AuditService,
+    private readonly unit: UnitOfWork,
   ) {}
 
   /** Throws ROLE_NOT_FOUND when there is no such role. */
@@ -155,9 +156,12 @@ export class RolesService {
       for (const c of await this.cells.listForRole(copyFromRoleId)) merged.set(c.key, { permissionKey: c.key, allowed: c.allowed, scope: c.scope });
     }
     for (const c of cells) merged.set(c.permissionKey, c);
-    const role = await this.roles.createWithCells(fields, [...merged.values()]);
-    await this.audit.recordChange({ actor, entity: 'Role', entityKey: role.id, after: snapshot(role), reason });
-    return role;
+    // DEF-SEC-004: the role and its audit entry are one unit
+    return this.unit.run(async () => {
+      const role = await this.roles.createWithCells(fields, [...merged.values()]);
+      await this.audit.recordChange({ actor, entity: 'Role', entityKey: role.id, after: snapshot(role), reason });
+      return role;
+    });
   }
 
   /**
@@ -194,9 +198,11 @@ export class RolesService {
     if (sameName && sameName.id !== roleId) throw new RoleNameExistsException(`A role named ${fields.name} already exists`);
     if (this.isAdministrator(before)) this.checkAdministratorChange(fields, cells);
     if (before.type === 'STANDARD' && fields.name !== before.name) throw new RoleLockedException('A standard role keeps its name');
-    const role = await this.roles.updateWithCells(roleId, fields, cells);
-    await this.audit.recordChange({ actor, entity: 'Role', entityKey: roleId, before: snapshot(before), after: snapshot(role), reason });
-    return role;
+    return this.unit.run(async () => {
+      const role = await this.roles.updateWithCells(roleId, fields, cells);
+      await this.audit.recordChange({ actor, entity: 'Role', entityKey: roleId, before: snapshot(before), after: snapshot(role), reason });
+      return role;
+    });
   }
 
   /**
@@ -230,8 +236,10 @@ export class RolesService {
     if (this.isAdministrator(before)) throw new RoleLockedException('The Administrator role cannot be deactivated');
     const userCount = await this.roles.countHolders(roleId);
     if (userCount > 0) throw new RoleInUseException(userCount);
-    const role = await this.roles.setStatus(roleId, RoleStatus.INACTIVE);
-    await this.audit.recordChange({ actor, entity: 'Role', entityKey: roleId, before: snapshot(before), after: snapshot(role), reason });
-    return role;
+    return this.unit.run(async () => {
+      const role = await this.roles.setStatus(roleId, RoleStatus.INACTIVE);
+      await this.audit.recordChange({ actor, entity: 'Role', entityKey: roleId, before: snapshot(before), after: snapshot(role), reason });
+      return role;
+    });
   }
 }

@@ -11,10 +11,10 @@ Locked install test. In plain words: installs use the lock file and the approved
 
 @story         US-SEC01-017
 @subtask       ST-SEC01-017-IN-03, ST-SEC01-017-IN-07
-@lld           LLD-EPIC-SEC-01 v0.8 §6.20
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
+@lld           LLD-EPIC-SEC-01 v0.9 §6.20
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.9.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/static/test_locked_install.py
-@lld-synced    v0.8
+@lld-synced    v0.9
 @status        built
 """
 

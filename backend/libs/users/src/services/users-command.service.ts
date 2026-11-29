@@ -20,7 +20,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { AuditService } from '@libs/audit';
-import { ValidationFailedException } from '@libs/common';
+import { UnitOfWork, ValidationFailedException } from '@libs/common';
 import { NewUser, UserRecord, UserRepository } from '../repositories/user';
 import { UserWriteRepository } from '../repositories/user-write';
 import { DuplicateEmailException } from '../errors/duplicate-email.exception';
@@ -75,6 +75,7 @@ export class UsersCommandService {
     private readonly validator: UserInputValidator,
     private readonly passwords: OneTimePasswordService,
     private readonly audit: AuditService,
+    private readonly unit: UnitOfWork,
   ) {}
 
   /**
@@ -108,13 +109,16 @@ export class UsersCommandService {
     if (await this.users.findByCode(input.employeeCode)) throw new DuplicateEmployeeCodeException();
     if (await this.users.findByEmail(input.email)) throw new DuplicateEmailException();
     const data = toNewUser(input, await this.managerId(input.reportingManagerCode));
-    const saved = await this.writes.create(data, toAssignments(input, assignedBy)).catch((err) => {
-      throw translateWriteError(err);
+    // DEF-SEC-004: the user, the one-time password row and the audit entry are one unit; the e-mail is queued last
+    return this.unit.run(async () => {
+      const saved = await this.writes.create(data, toAssignments(input, assignedBy)).catch((err) => {
+        throw translateWriteError(err);
+      });
+      await this.audit.recordChange({ actor, entity: 'User', entityKey: saved.id, after: auditFields(data), reason: 'Created' });
+      const required = input.signIn === 'LOCAL';
+      const emailStatus = required ? await this.passwords.issue({ id: saved.id, email: saved.email, fullName: saved.fullName }) : null;
+      return { employeeCode: saved.employeeCode, status: 'ACTIVE' as const, oneTimePassword: { required, emailStatus } };
     });
-    const required = input.signIn === 'LOCAL';
-    const emailStatus = required ? await this.passwords.issue({ id: saved.id, email: saved.email, fullName: saved.fullName }) : null;
-    await this.audit.recordChange({ actor, entity: 'User', entityKey: saved.id, after: auditFields(data), reason: 'Created' });
-    return { employeeCode: saved.employeeCode, status: 'ACTIVE', oneTimePassword: { required, emailStatus } };
   }
 
   /**
@@ -154,14 +158,17 @@ export class UsersCommandService {
     const sameEmail = await this.users.findByEmail(input.email);
     if (sameEmail && sameEmail.id !== before.id) throw new DuplicateEmailException();
     const data = toNewUser(input, await this.managerId(input.reportingManagerCode));
-    const saved = await this.writes
-      .update(employeeCode, { ...data, employeeCode: undefined, ...(renamed ? { newEmployeeCode: input.newEmployeeCode } : {}) }, toAssignments(input, assignedBy))
-      .catch((err) => {
-        throw translateWriteError(err);
-      });
     const was = { employeeCode, fullName: before.fullName, email: before.email, companies: before.companies };
-    await this.audit.recordChange({ actor, entity: 'User', entityKey: before.id, before: was, after: auditFields({ ...data, employeeCode: input.newEmployeeCode ?? employeeCode }), reason: 'Changed' });
-    return saved;
+    // DEF-SEC-004: the change and its audit entry are one unit
+    return this.unit.run(async () => {
+      const saved = await this.writes
+        .update(employeeCode, { ...data, employeeCode: undefined, ...(renamed ? { newEmployeeCode: input.newEmployeeCode } : {}) }, toAssignments(input, assignedBy))
+        .catch((err) => {
+          throw translateWriteError(err);
+        });
+      await this.audit.recordChange({ actor, entity: 'User', entityKey: before.id, before: was, after: auditFields({ ...data, employeeCode: input.newEmployeeCode ?? employeeCode }), reason: 'Changed' });
+      return saved;
+    });
   }
 
   /**

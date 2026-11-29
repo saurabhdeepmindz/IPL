@@ -30,6 +30,7 @@ import { PROTECTED_RIGHTS } from '../constants/protected-rights';
 import { RoleRecord } from '../repositories/role';
 import { MatrixData } from '../repositories/role-permission';
 import { AnalyzedChange, CellChange, CellState, MatrixChangeAnalyzer } from './matrix-change-analyzer';
+import { UnitOfWork } from '@libs/common';
 
 /** What the matrix screen reads. */
 export interface MatrixView {
@@ -72,6 +73,7 @@ export class PermissionMatrixService {
     private readonly analyzer: MatrixChangeAnalyzer,
     private readonly cache: PermissionCacheInvalidator,
     private readonly audit: AuditService,
+    private readonly unit: UnitOfWork,
   ) {}
 
   /** Groups the wanted permissions by module and builds the cells of every role. */
@@ -179,14 +181,17 @@ export class PermissionMatrixService {
     const rows = analyzed.filter((r) => r.changed);
     if (rows.length === 0) return { saved: 0, auditId: null, matrixVersion: String(expected) };
     const writes = rows.map((r) => ({ roleId: r.roleId, permissionKey: r.permissionKey, allowed: r.after.allowed, scope: r.after.scope }));
-    const version = await this.versions.commit(expected, writes, savedBy, input.reason);
-    await this.cache.clearAll();
     const line = (r: AnalyzedChange, cellState: CellState) => ({ role: r.roleName, permission: r.permissionKey, ...cellState });
-    const auditId = await this.audit.recordChange({
-      actor, entity: 'PermissionMatrix', entityKey: String(version), reason: input.reason,
-      before: { changes: rows.map((r) => line(r, r.before)) },
-      after: { changes: rows.map((r) => line(r, r.after)), approvalReference: input.approvalReference ?? null },
+    // DEF-SEC-004: the cells, the new version and the audit entry are one unit
+    return this.unit.run(async () => {
+      const version = await this.versions.commit(expected, writes, savedBy, input.reason);
+      await this.cache.clearAll();
+      const auditId = await this.audit.recordChange({
+        actor, entity: 'PermissionMatrix', entityKey: String(version), reason: input.reason,
+        before: { changes: rows.map((r) => line(r, r.before)) },
+        after: { changes: rows.map((r) => line(r, r.after)), approvalReference: input.approvalReference ?? null },
+      });
+      return { saved: rows.length, auditId, matrixVersion: String(version) };
     });
-    return { saved: rows.length, auditId, matrixVersion: String(version) };
   }
 }

@@ -70,7 +70,7 @@ export class RolePermissionDatabaseRepository extends RolePermissionRepository {
    * @returns Nothing
    */
   async replaceForRole(roleId: string, cells: PermissionCell[]): Promise<void> {
-    await this.prisma.db.$transaction(async (tx) => {
+    await this.prisma.transaction(async (tx) => {
       const permissions = await tx.permission.findMany();
       const known = new Set(permissions.map((p) => p.code));
       const unknown = cells.find((c) => !known.has(c.key));
@@ -107,7 +107,7 @@ export class RolePermissionDatabaseRepository extends RolePermissionRepository {
    * @returns Nothing
    */
   async copyFrom(sourceRoleId: string, targetRoleId: string): Promise<void> {
-    await this.prisma.db.$transaction(async (tx) => {
+    await this.prisma.transaction(async (tx) => {
       const source = await tx.rolePermission.findMany({ where: { roleId: sourceRoleId } });
       for (const c of source) {
         const data = { allowed: c.allowed, scope: c.scope };

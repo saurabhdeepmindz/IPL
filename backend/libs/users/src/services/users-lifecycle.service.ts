@@ -34,6 +34,7 @@ import { WorkflowPort } from '../ports/workflow.port';
 import { UserRecord, UserRepository } from '../repositories/user';
 import { UserWriteRepository } from '../repositories/user-write';
 import { OneTimePasswordService } from './one-time-password.service';
+import { UnitOfWork } from '@libs/common';
 
 /** Why a user is deactivated (the five values of the screen). */
 export type DeactivationReason = 'LEFT_COMPANY' | 'TRANSFERRED' | 'LONG_LEAVE' | 'DUPLICATE' | 'OTHER';
@@ -61,6 +62,7 @@ export class UsersLifecycleService {
     private readonly sessions: SessionRevocationPort,
     private readonly passwords: OneTimePasswordService,
     private readonly audit: AuditService,
+    private readonly unit: UnitOfWork,
   ) {}
 
   /** The user with this code, or 404. */
@@ -114,9 +116,12 @@ export class UsersLifecycleService {
     if (user.status === 'INACTIVE') throw new AlreadyInactiveException();
     if ((await this.users.isAdministrator(user.id)) && (await this.users.adminCount()) <= 1) throw new LastAdministratorException();
     await this.warnAboutProposals(user, input.confirmWithProposals === true);
-    await this.writes.setStatus(user.id, 'INACTIVE', { reason: input.reason, note: input.note });
-    await this.sessions.endSessions(user.id);
-    await this.audit.recordChange({ actor, entity: 'User', entityKey: user.id, before: { status: user.status }, after: { status: 'INACTIVE', reason: input.reason, note: input.note }, reason: `Deactivated: ${input.reason}` });
+    // DEF-SEC-004: the status change, the end of the sessions and the audit entry are one unit
+    await this.unit.run(async () => {
+      await this.writes.setStatus(user.id, 'INACTIVE', { reason: input.reason, note: input.note });
+      await this.sessions.endSessions(user.id);
+      await this.audit.recordChange({ actor, entity: 'User', entityKey: user.id, before: { status: user.status }, after: { status: 'INACTIVE', reason: input.reason, note: input.note }, reason: `Deactivated: ${input.reason}` });
+    });
     return { status: 'INACTIVE' };
   }
 
@@ -153,8 +158,11 @@ export class UsersLifecycleService {
   async unlock(employeeCode: string, actor: string): Promise<{ status: 'ACTIVE' }> {
     const user = await this.mustFind(employeeCode);
     if (user.status !== 'LOCKED') throw new NotLockedException();
-    await this.writes.setStatus(user.id, 'ACTIVE', { clearLock: true });
-    await this.audit.recordChange({ actor, entity: 'User', entityKey: user.id, before: { status: 'LOCKED' }, after: { status: 'ACTIVE' }, reason: 'Unlocked' });
+    // DEF-SEC-004: the status change and its audit entry are one unit
+    await this.unit.run(async () => {
+      await this.writes.setStatus(user.id, 'ACTIVE', { clearLock: true });
+      await this.audit.recordChange({ actor, entity: 'User', entityKey: user.id, before: { status: 'LOCKED' }, after: { status: 'ACTIVE' }, reason: 'Unlocked' });
+    });
     return { status: 'ACTIVE' };
   }
 
