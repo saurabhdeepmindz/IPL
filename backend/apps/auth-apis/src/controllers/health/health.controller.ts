@@ -19,12 +19,14 @@
  */
 
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '@libs/core';
 
 /**
  * HealthController.
  *
  * In plain words: answers `GET /api/v1/health` without a token, so the load balancer and the smoke test can see the Auth API is up.
  */
+@Public()
 @Controller('health')
 export class HealthController {
   @Get()

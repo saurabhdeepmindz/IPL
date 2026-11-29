@@ -21,6 +21,8 @@ const contentPolicy = [
 const securityHeaders = [
   { key: 'Content-Security-Policy-Report-Only', value: contentPolicy },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -29,6 +31,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1'],
   cacheComponents: true,
   partialPrefetching: true,

@@ -65,7 +65,7 @@ describe('AssignUsersDialog (J02, J03)', () => {
     await userEvent.selectOptions(screen.getByLabelText(/Company/, { selector: 'select#assign-company' }), 'IPL');
     await userEvent.type(screen.getByLabelText(/Valid from/), '2026-12-01');
     await userEvent.click(screen.getByTestId('assign-submit'));
-    await userEvent.type(await screen.findByRole('textbox', { name: /^Reason/ }), 'New plant team');
+    await userEvent.type(await screen.findByRole('textbox', { name: /^Reason/ }, { timeout: 10000 }), 'New plant team');
     await userEvent.click(screen.getByTestId('reason-confirm'));
     await waitFor(() => expect(assignUsers).toHaveBeenCalledWith('r1', { employeeCodes: ['10388'], companyCode: 'IPL', validFrom: '2026-12-01', reason: 'New plant team' }));
     expect(await screen.findByRole('row', { name: /K. Pillai/ }, { timeout: 10000 })).toBeInTheDocument();

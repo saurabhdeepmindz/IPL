@@ -30,6 +30,8 @@ test.describe('Pages carry the security header set (US-SEC01-003)', () => {
       const h = res.headers();
       expect(h['x-content-type-options'], path).toBe('nosniff');
       expect(h['x-frame-options'], path).toBe('DENY');
+      expect(h['x-powered-by'], path).toBeUndefined();
+      expect(h['cross-origin-opener-policy'], path).toBe('same-origin');
       expect(h['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
       expect(h['strict-transport-security'], path).toContain('max-age=');
       expect(h['permissions-policy'], path).toContain('camera=()');

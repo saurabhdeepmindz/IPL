@@ -20,7 +20,7 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { configurations } from '@config';
 import { validateEnv } from '@config/env.validation';
 import { AllFieldsValidationPipe, GlobalExceptionFilter } from '@libs/common';
@@ -33,6 +33,7 @@ import { HealthController } from './controllers/health/health.controller';
 import { PasswordController } from './controllers/password/password.controller';
 import { SessionController } from './controllers/session/session.controller';
 import { AccessTokenGuard } from './guards/access-token.guard';
+import { DenyByDefaultGuard } from './guards/deny-by-default.guard';
 import { PendingPasswordGuard } from './guards/pending-password.guard';
 import { PublicConfigTransformer } from './transformer/public-config.transformer';
 import { SignInResponseTransformer } from './transformer/sign-in-response.transformer';
@@ -50,6 +51,8 @@ import { SignInResponseTransformer } from './transformer/sign-in-response.transf
     PendingPasswordGuard,
     AccessTokenGuard,
     SignInResponseTransformer,
+    // Deny by default (EPIC-SEC-01, decision L-01): a route must be marked public or carry a guard of its own.
+    { provide: APP_GUARD, useClass: DenyByDefaultGuard },
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
     { provide: APP_PIPE, useClass: AllFieldsValidationPipe },
   ],

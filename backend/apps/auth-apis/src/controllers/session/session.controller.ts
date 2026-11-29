@@ -23,7 +23,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import { okResponse } from '@libs/common';
 import type { AccessClaims } from '@libs/core';
-import { TokenService } from '@libs/core';
+import { TokenService, Public } from '@libs/core';
 import { SessionEndService, SessionIdleService } from '@libs/session';
 import { AccessTokenGuard, SessionRequest } from '../../guards/access-token.guard';
 import { clearRefreshCookie, readRefreshCookie } from '../../utils/session-cookie.util';
@@ -43,6 +43,7 @@ export class SessionController {
    * @story US-LGN04-001
    * @ac AC-US-LGN04-001-01, AC-US-LGN04-001-02, AC-US-LGN04-001-03
    */
+  @Public()
   @Post('sign-out')
   @HttpCode(204)
   async signOut(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
