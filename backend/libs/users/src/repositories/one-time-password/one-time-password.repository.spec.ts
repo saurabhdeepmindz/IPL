@@ -25,7 +25,7 @@ import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
 import { OneTimePasswordRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('OneTimePasswordRepository (supporting tests, ST-ADM01-007-BE-04)', () => {
   let prisma: PrismaService;

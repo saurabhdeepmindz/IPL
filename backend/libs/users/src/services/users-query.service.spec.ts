@@ -159,3 +159,21 @@ describe('UsersQueryService.getDetails (story 003)', () => {
     expect((await svc.getDetails('10033')).summaryText).toBe('No company role is assigned.');
   });
 });
+
+describe('UsersQueryService company scope on a user read by code (DEF-SEC-002, AC-SEC-PLT-02)', () => {
+  const user = (companies: string[]) => ({ id: 'id-1', employeeCode: '10031', name: 'A', email: 'a@x', status: 'ACTIVE', companies: companies.map((code) => ({ code, roles: ['Initiator'] })) });
+  const make = (found: { companies: { code: string }[] } | null) => new UsersQueryService({ findByCode: async () => found, inCompany: async (_c: string, company: string) => !!found?.companies.some((c) => c.code === company) } as never, { recentChanges: async () => [] } as never, { findFormData: async () => null } as never);
+
+  /** @tc TC-SEC01-001-J01 @story US-SEC01-001 @ac AC-SEC-PLT-02 @subtask ST-SEC01-001-BE-03 In plain words: a viewer limited to the own company is told the user is unknown when the user holds no role in that company. */
+  it('TC-SEC01-001-J01 a user of another company is unknown to a viewer limited to the own company', async () => {
+    await expect(make(user(['IPLFB'])).getDetails('10031', { sessionCompany: 'IPL', allCompanies: false })).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+    await expect(make(user(['IPLFB'])).assertVisible('10031', { sessionCompany: 'IPL', allCompanies: false })).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+  });
+
+  /** @tc TC-SEC01-001-J02 @story US-SEC01-001 @ac AC-SEC-PLT-02 @subtask ST-SEC01-001-BE-03 In plain words: a colleague of the own company is shown; a viewer who sees every company sees everybody. */
+  it('TC-SEC01-001-J02 a colleague is shown, and the scope ALL sees every company', async () => {
+    expect((await make(user(['IPL', 'IPLFB'])).getDetails('10031', { sessionCompany: 'IPL', allCompanies: false })).user.employeeCode).toBe('10031');
+    expect((await make(user(['IPLFB'])).getDetails('10031', { sessionCompany: 'IPL', allCompanies: true })).user.employeeCode).toBe('10031');
+    await expect(make(null).assertVisible('10031', { sessionCompany: 'IPL', allCompanies: true })).rejects.toMatchObject({ code: 'USER_NOT_FOUND' });
+  });
+});

@@ -24,7 +24,7 @@ import { DatabaseModule, PrismaService } from '@libs/database';
 import { RolesAndPermissionsModule } from '../../module';
 import { RolePermissionRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('ST-ADM01-000-BE-08 RolePermissionRepository.listForRole', () => {
   let prisma: PrismaService;

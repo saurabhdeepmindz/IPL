@@ -35,5 +35,14 @@ export const SETTING_DEFAULTS = {
   'password.resetLimitPerCode': '3',
   'password.resetLimitPerAddress': '10',
   'password.resetWindowSeconds': '900',
+  // B-08 (security numbers): every value is a setting (environment SETTING_<NAME>, or the Admin settings screen later). The defaults are Deepmindz's best judgement and common practice; Saurabh changes them.
+  'limit.search.perUser': '120',
+  'limit.search.windowSeconds': '60',
+  'limit.upload.perUser': '20',
+  'limit.upload.windowSeconds': '60',
+  'upload.maxFileMb': '10',
+  'alarm.refusals.threshold': '20',
+  'alarm.refusals.windowMinutes': '10',
+  'alarm.owner': 'IPL IT security contact (to be named)',
   'landing.order': 'ADMINISTRATOR,FINANCE,INITIATOR,PROCESSOR,AUDITOR,REPORT_VIEWER',
 } as const;

@@ -18,9 +18,10 @@
  * @status         built
  */
 
-import { Body, Controller, Get, Param, Post, Put, Query, Req, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { okResponse } from '@libs/common';
+import { ListQuery, okResponse } from '@libs/common';
+import { RateLimitGuard, RateLimited } from '@libs/security';
 import { RequirePermission, SessionUser } from '@libs/core';
 import { UserDetails, UserInput, UserRecord, UsersCommandService, UsersQueryService } from '@libs/users';
 import { ListUsersQueryDto } from '../../dtos/users/list-users-query.dto';
@@ -79,6 +80,10 @@ const toInput = (dto: CreateUserDto, employeeCode: string, newEmployeeCode?: str
   companies: dto.companies.map((c) => ({ companyCode: c.companyCode, roleIds: c.roleIds, validFrom: new Date(c.validFrom), validTo: c.validTo ? new Date(c.validTo) : null })),
 });
 
+/** The sort names the list contract allows (AC-SEC-PLT-15). */
+const USER_SORTS = ['name', 'employeeCode', 'status', 'signIn', 'department'] as const;
+
+@UseGuards(RateLimitGuard)
 @Controller('users')
 export class UsersController {
   constructor(
@@ -109,10 +114,12 @@ export class UsersController {
    * @returns `{ data: list }`
    */
   @RequirePermission('users.view')
+  @RateLimited('search')
   @ApiOperation({ summary: 'List users (API-USR-01)' })
   @Get()
   async list(@Query() query: ListUsersQueryDto, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
-    const { status = 'all', q, departmentId, roleId, signIn, page = 1, pageSize = 25, sort = 'name:asc' } = query;
+    const { status = 'all', q, departmentId, roleId, signIn, page = 1, pageSize = 25 } = query;
+    const sort = ListQuery.sort(query.sort, USER_SORTS) ?? 'name:asc';
     const ctx = { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true, actor: req.user.userId };
     const out = await this.query.search({ status, q, departmentId, roleId, signIn, page, pageSize, sort }, ctx);
     return okResponse({ items: out.items.map(toItem), counts: out.counts, page: out.page, pageSize: out.pageSize, total: out.total });
@@ -142,8 +149,8 @@ export class UsersController {
   @RequirePermission('users.view')
   @ApiOperation({ summary: 'Read a user (API-USR-03)' })
   @Get(':employeeCode')
-  async getOne(@Param('employeeCode') employeeCode: string): Promise<unknown> {
-    return okResponse(toDetails(await this.query.getDetails(employeeCode)));
+  async getOne(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    return okResponse(toDetails(await this.query.getDetails(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true })));
   }
 
   /**
@@ -202,7 +209,8 @@ export class UsersController {
   @RequirePermission('users.manage')
   @ApiOperation({ summary: 'Change a user (API-USR-04)' })
   @Put(':employeeCode')
-  async update(@Param('employeeCode') employeeCode: string, @Body() dto: UpdateUserDto, @Req() req: { user: SessionUser }): Promise<unknown> {
+  async update(@Param('employeeCode') employeeCode: string, @Body() dto: UpdateUserDto, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     const saved = await this.command.update(employeeCode, toInput(dto, employeeCode, dto.newEmployeeCode), req.user.userId, req.user.employeeCode);
     return okResponse(toDetails(await this.query.getDetails(saved.employeeCode)));
   }

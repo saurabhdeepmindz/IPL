@@ -76,6 +76,12 @@ export interface UserDetails {
  *   contracts: API-USR-01, API-USR-03
  *   lld:       LLD-EPIC-ADM-01 v0.24 section 6.1
  */
+/** Whose users the caller may read: the company of the session, or every company when the right has the scope ALL (DEF-SEC-002). */
+export interface ReadScope {
+  sessionCompany: string;
+  allCompanies: boolean;
+}
+
 @Injectable()
 export class UsersQueryService {
   constructor(
@@ -142,9 +148,9 @@ export class UsersQueryService {
    * @returns The user details
    * @throws UnknownUserException - no such user (HTTP 404, USER_NOT_FOUND)
    */
-  async getDetails(employeeCode: string): Promise<UserDetails> {
+  async getDetails(employeeCode: string, scope?: ReadScope): Promise<UserDetails> {
     const user = await this.users.findByCode(employeeCode);
-    if (!user) throw new UnknownUserException();
+    if (!user || !(await this.inScope(employeeCode, scope))) throw new UnknownUserException();
     const sentences = user.companies.map((c) => `Company ${c.code}: ${c.roles.join(', ')}.`);
     return {
       user,
@@ -153,5 +159,29 @@ export class UsersQueryService {
       activity: await this.audit.recentChanges('User', user.id, 10),
       form: await this.forms.findFormData(employeeCode),
     };
+  }
+
+  /**
+   * assertVisible.
+   *
+   * In plain words: says "unknown user" (404) when the caller's right is limited to the own company and the user holds no role in it. Used by every route that takes an employee code (DEF-SEC-002).
+   *
+   * @epic      EPIC-SEC-01
+   * @story     US-SEC01-001
+   * @subtask   ST-SEC01-001-BE-03
+   * @ac        AC-SEC-PLT-02
+   * @status    built
+   *
+   * @param employeeCode The code in the address
+   * @param scope The company of the session and whether the caller's right covers every company
+   * @throws UnknownUserException No such user, or the user is outside the caller's company
+   */
+  async assertVisible(employeeCode: string, scope: ReadScope): Promise<void> {
+    const user = await this.users.findByCode(employeeCode);
+    if (!user || !(await this.inScope(employeeCode, scope))) throw new UnknownUserException();
+  }
+
+  private async inScope(employeeCode: string, scope?: ReadScope): Promise<boolean> {
+    return !scope || scope.allCompanies || this.users.inCompany(employeeCode, scope.sessionCompany);
   }
 }

@@ -18,9 +18,10 @@
  * @status         built
  */
 
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { NotFoundAppException, okResponse } from '@libs/common';
+import { RateLimitGuard, RateLimited } from '@libs/security';
 import { RequirePermission, SessionUser } from '@libs/core';
 import { RoleCellInput, RolesService } from '@libs/roles-and-permissions';
 import { DeactivateRoleDto } from '../../dtos/roles/deactivate-role.dto';
@@ -50,6 +51,7 @@ const toCells = (dto: SaveRoleDto): RoleCellInput[] | null =>
 
 // Note (decision L-16): PermissionMatrixController (US-ADM01-014) uses the path `roles/permissions`. It must be listed BEFORE this controller in the
 // module, and every `:roleId` here is checked by ParseUUIDPipe, so `permissions` is never read as a role id.
+@UseGuards(RateLimitGuard)
 @Controller('roles')
 export class RolesController {
   constructor(private readonly roles: RolesService) {}
@@ -76,6 +78,7 @@ export class RolesController {
    * @returns `{ data: { items } }`
    */
   @RequirePermission('roles.view')
+  @RateLimited('search')
   @ApiOperation({ summary: 'List roles (API-ROL-01)' })
   @Get()
   async list(@Query() query: ListRolesQueryDto): Promise<unknown> {

@@ -152,6 +152,10 @@ export class UserDatabaseRepository extends UserRepository {
    * @param employeeCode - the code
    * @returns The user or null
    */
+  async inCompany(employeeCode: string, companyCode: string): Promise<boolean> {
+    return (await this.prisma.raw.userCompanyRole.count({ where: { companyCode, user: { employeeCode } } })) > 0;
+  }
+
   async findByCode(employeeCode: string): Promise<UserRecord | null> {
     const u = await this.prisma.db.user.findUnique({ where: { employeeCode }, include: userInclude(startOfToday()) });
     return u ? toUserRecord(u) : null;

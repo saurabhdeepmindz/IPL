@@ -15,3 +15,4 @@
  */
 
 export * from './audit.service';
+export * from './audit-chain.verifier';

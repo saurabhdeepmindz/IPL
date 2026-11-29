@@ -25,7 +25,7 @@ import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
 import { UserFormRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('UserFormRepository.findFormData (supporting test, ST-ADM01-004-BE-01)', () => {
   let prisma: PrismaService;

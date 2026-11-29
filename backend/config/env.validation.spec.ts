@@ -28,7 +28,7 @@ describe('Mail settings of the environment check (US-LGN02-000)', () => {
 
   it('TC-LGN02-000-U02 refuses log in production (decision L-03)', () => {
     expect(() => validateEnv({ APP_ENV: 'prod', MAIL_TRANSPORT: 'log' })).toThrow(/MAIL_TRANSPORT/);
-    expect(() => validateEnv({ APP_ENV: 'prod', MAIL_TRANSPORT: 'ses' })).not.toThrow();
+    expect(() => validateEnv({ APP_ENV: 'prod', MAIL_TRANSPORT: 'ses', CORS_ORIGINS: 'https://ams.ipl.example' })).not.toThrow();
   });
 
   it('TC-LGN02-000-U03 refuses an unknown transport and a wrong SMTP port', () => {
@@ -38,5 +38,15 @@ describe('Mail settings of the environment check (US-LGN02-000)', () => {
 
   it('TC-LGN02-000-U04 uses a safe default when nothing is set', () => {
     expect(() => validateEnv({})).not.toThrow();
+  });
+});
+
+describe('validateEnv: cross-origin rules (US-SEC01-007, AC-SEC-PLT-21)', () => {
+  /** @tc TC-SEC01-007-J06 @story US-SEC01-007 @ac AC-SEC-PLT-21 @subtask ST-SEC01-007-BE-04 In plain words: production needs CORS_ORIGINS and refuses an open star; other environments may leave it unset. */
+  it('TC-SEC01-007-J06 production needs a list of origins and refuses a star', () => {
+    expect(() => validateEnv({ APP_ENV: 'prod' })).toThrow(/CORS_ORIGINS/);
+    expect(() => validateEnv({ APP_ENV: 'prod', CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
+    expect(() => validateEnv({ APP_ENV: 'prod', CORS_ORIGINS: 'https://ams.ipl.example' })).not.toThrow();
+    expect(() => validateEnv({ APP_ENV: 'uat' })).not.toThrow();
   });
 });

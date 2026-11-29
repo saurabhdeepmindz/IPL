@@ -119,6 +119,9 @@ export abstract class UserRepository {
   /** One user by employee code, or null. */
   abstract findByCode(employeeCode: string): Promise<UserRecord | null>;
 
+  /** True when the user has a role row in the company, whatever its dates (the rule of the list, DEF-SEC-002). */
+  abstract inCompany(employeeCode: string, companyCode: string): Promise<boolean>;
+
   /** One user by e-mail (any letter case), or null. */
   abstract findByEmail(email: string): Promise<UserRecord | null>;
 

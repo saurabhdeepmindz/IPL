@@ -261,3 +261,19 @@ def link_token(item: dict) -> str:
     found = re.search(r"token=([A-Za-z0-9_-]+)", message_text(item))
     assert found, "no reset link in the mail"
     return found.group(1)
+
+
+# ---- Security run record (EPIC-SEC-01, ST-SEC01-000-BE-02): every test whose docstring carries a TC-SEC01-nnn-Snn id is written to SEC_RESULTS_DIR at the end of the run
+from security_results import RESULTS as SEC_RESULTS  # noqa: E402
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.when == "call" or (report.when == "setup" and report.outcome != "passed"):
+        SEC_RESULTS.add(item.nodeid, getattr(item.function, "__doc__", None), report.outcome)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    SEC_RESULTS.write()

@@ -15,30 +15,14 @@
  */
 
 import { Injectable, Logger } from '@nestjs/common';
+import { MaskingHelper } from '@libs/common';
 import { AuditLogRepository } from '../repositories/audit-log/contract';
 
-const SECRET_NAMES = /^(password|passwordhash|token|accesstoken|refreshtoken|otp|onetimepassword|secret)$/i;
-
-/**
- * Remove secret fields from any value, however deep.
- *
- * In plain words: a field named password, token or otp is replaced by a marker before the value is stored.
- *
- * @param value Any JSON-like value
- * @returns A copy with the secret fields masked
- * @dependencies none
- */
+/** Takes the secrets out of a value before it is written to the audit log (the masking helper does the work). */
 export function stripSecrets(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(stripSecrets);
-  if (value && typeof value === 'object' && !(value instanceof Date)) {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, SECRET_NAMES.test(k) ? '[removed]' : stripSecrets(v)]),
-    );
-  }
-  return value;
+  return MaskingHelper.mask(value);
 }
 
-/** What a change record needs. */
 export interface ChangeRecord {
   actor: string;
   companyCode?: string;

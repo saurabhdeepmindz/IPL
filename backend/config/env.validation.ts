@@ -40,6 +40,10 @@ export function validateEnv(env: Record<string, unknown>): Record<string, unknow
   if (smtpPort !== undefined && (!Number.isInteger(Number(smtpPort)) || Number(smtpPort) < 1 || Number(smtpPort) > 65535)) {
     problems.push('SMTP_PORT must be a port number');
   }
+  if (appEnv === 'prod') {
+    const origins = String(env.CORS_ORIGINS ?? '').trim();
+    if (!origins || origins.split(',').some((o) => o.trim() === '*')) problems.push('CORS_ORIGINS must be set to the list of web origins when APP_ENV is prod (a star is not allowed)');
+  }
   if (problems.length) {
     throw new Error('Wrong environment values: ' + problems.join('; '));
   }

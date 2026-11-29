@@ -22,7 +22,7 @@ import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { MastersDatabaseAdapter } from './database';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('MastersDatabaseAdapter (supporting tests, ST-ADM01-003-BE-06)', () => {
   let prisma: PrismaService;

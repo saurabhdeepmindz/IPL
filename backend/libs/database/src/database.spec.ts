@@ -20,7 +20,7 @@ import { PrismaService } from './prisma.service';
 import { CompanyContext } from './company-context';
 import { DatabaseModule } from './module';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 const codeA = `TA${stamp}`.slice(0, 10);
 const codeB = `TB${stamp}`.slice(0, 10);
 

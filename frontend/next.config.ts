@@ -1,6 +1,26 @@
 import type { NextConfig } from 'next';
 
+// The web origins the pages may call (the AMS API and the Auth API); the policy is built from the same settings as the app.
+const apiOrigins = [process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000/api/v1', process.env.NEXT_PUBLIC_AUTH_API_BASE_URL ?? 'http://localhost:3200/api/v1'].map((u) => new URL(u).origin);
+
+// EPIC-SEC-01 (S47), decision L-12: the content policy starts in report-only mode (nothing is blocked); the reports are read for one sprint and the policy is then enforced.
+// The UX4G styles and script come from cdn.ux4g.gov.in; the inline allowances are what Next.js needs today and are the first thing to remove when the policy is enforced.
+const contentPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn.ux4g.gov.in",
+  "style-src 'self' 'unsafe-inline' https://cdn.ux4g.gov.in",
+  "font-src 'self' https://cdn.ux4g.gov.in data:",
+  "img-src 'self' data: blob:",
+  `connect-src 'self' ${apiOrigins.join(' ')}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
+
 const securityHeaders = [
+  { key: 'Content-Security-Policy-Report-Only', value: contentPolicy },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

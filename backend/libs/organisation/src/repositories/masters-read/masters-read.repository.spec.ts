@@ -23,7 +23,7 @@ import { DatabaseModule, PrismaService } from '@libs/database';
 import { OrganisationModule } from '../../module';
 import { MastersReadRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('MastersReadRepository (supporting tests)', () => {
   let prisma: PrismaService;

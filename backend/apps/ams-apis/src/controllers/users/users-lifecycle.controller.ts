@@ -22,7 +22,7 @@ import { Body, Controller, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { okResponse } from '@libs/common';
 import { RequirePermission, SessionUser } from '@libs/core';
-import { UsersLifecycleService } from '@libs/users';
+import { UsersLifecycleService, UsersQueryService } from '@libs/users';
 import { DeactivateUserDto } from '../../dtos/users/deactivate-user.dto';
 
 /**
@@ -42,6 +42,7 @@ import { DeactivateUserDto } from '../../dtos/users/deactivate-user.dto';
 export class UsersLifecycleController {
   constructor(
     private readonly lifecycle: UsersLifecycleService,
+    private readonly query: UsersQueryService,
   ) {}
 
   /**
@@ -71,7 +72,8 @@ export class UsersLifecycleController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Deactivate a user (API-USR-05)' })
   @Post(':employeeCode/deactivate')
-  async deactivate(@Param('employeeCode') employeeCode: string, @Body() dto: DeactivateUserDto, @Req() req: { user: SessionUser }): Promise<unknown> {
+  async deactivate(@Param('employeeCode') employeeCode: string, @Body() dto: DeactivateUserDto, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     return okResponse(await this.lifecycle.deactivate(employeeCode, dto, req.user.userId));
   }
 
@@ -101,7 +103,8 @@ export class UsersLifecycleController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Unlock a user (API-USR-06)' })
   @Post(':employeeCode/unlock')
-  async unlock(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser }): Promise<unknown> {
+  async unlock(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     return okResponse(await this.lifecycle.unlock(employeeCode, req.user.userId));
   }
 
@@ -131,7 +134,8 @@ export class UsersLifecycleController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Reset a password (API-USR-07)' })
   @Post(':employeeCode/reset-password')
-  async resetPassword(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser }): Promise<unknown> {
+  async resetPassword(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     return okResponse(await this.lifecycle.resetPassword(employeeCode, req.user.userId));
   }
 
@@ -161,7 +165,8 @@ export class UsersLifecycleController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Re-send the one-time password (API-USR-08)' })
   @Post(':employeeCode/one-time-password')
-  async resend(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser }): Promise<unknown> {
+  async resend(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+    await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     return okResponse(await this.lifecycle.resendOneTimePassword(employeeCode, req.user.userId));
   }
 }

@@ -22,6 +22,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { SecureBootstrap } from '@libs/security';
 import { AuthApisModule } from './module';
 
 /**
@@ -32,12 +33,8 @@ import { AuthApisModule } from './module';
 export async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AuthApisModule);
   app.setGlobalPrefix('api/v1');
-  app.set('trust proxy', 1);
   const config = app.get(ConfigService);
-  app.enableCors({
-    origin: config.get<string[]>('http.corsOrigins'),
-    credentials: true,
-  });
+  SecureBootstrap.apply(app, config);
   await app.listen(config.get<number>('auth.port') ?? 3200);
 }
 

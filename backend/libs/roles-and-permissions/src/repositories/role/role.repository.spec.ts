@@ -23,7 +23,7 @@ import { DatabaseModule, PrismaService, RoleStatus } from '@libs/database';
 import { RolesAndPermissionsModule } from '../../module';
 import { RoleRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 const DAY = 24 * 60 * 60 * 1000;
 
 describe('RoleRepository (supporting tests, ST-ADM01-010-BE-03)', () => {

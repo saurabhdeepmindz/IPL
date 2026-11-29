@@ -32,6 +32,15 @@ import { ValidationFailedException } from '../errors/validation-failed.exception
  *   contracts: none
  *   lld:       LLD-EPIC-ADM-01 v0.5 section 6.0
  */
+/** True when the text holds NUL, another C0 control character other than tab, line feed and carriage return, or DEL. */
+function hasControlCharacter(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    if (c === 0x7f || (c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d)) return true;
+  }
+  return false;
+}
+
 @Injectable()
 export class AllFieldsValidationPipe implements PipeTransform {
   /**
@@ -47,10 +56,21 @@ export class AllFieldsValidationPipe implements PipeTransform {
    */
   async transform(value: unknown, { metatype }: ArgumentMetadata): Promise<unknown> {
     if (!metatype || !this.needsCheck(metatype) || value === undefined || value === null) return value;
+    // DEF-SEC-001: a control character (NUL and the other C0 characters, DEL) cannot be stored and must never reach the database
+    const controls = this.findControlCharacters(value);
+    if (controls.length > 0) throw new ValidationFailedException(controls);
     const object = plainToInstance(metatype, value);
     const errors = await validate(object as object, { whitelist: true, forbidUnknownValues: false });
     if (errors.length > 0) throw new ValidationFailedException(this.flatten(errors));
     return object;
+  }
+
+  /** Walks the body or query and names every text that holds a control character (tab, line feed and carriage return are allowed). */
+  private findControlCharacters(value: unknown, path = ''): FieldError[] {
+    if (typeof value === 'string') return hasControlCharacter(value) ? [{ field: path || 'value', message: 'Contains a character that is not allowed' }] : [];
+    if (Array.isArray(value)) return value.flatMap((item, i) => this.findControlCharacters(item, path ? `${path}.${i}` : String(i)));
+    if (value !== null && typeof value === 'object') return Object.entries(value as Record<string, unknown>).flatMap(([key, item]) => this.findControlCharacters(item, path ? `${path}.${key}` : key));
+    return [];
   }
 
   private needsCheck(metatype: unknown): boolean {

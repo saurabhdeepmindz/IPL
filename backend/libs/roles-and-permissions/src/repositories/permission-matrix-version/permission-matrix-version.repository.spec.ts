@@ -24,7 +24,7 @@ import { StaleMatrixException } from '../../errors/stale-matrix.exception';
 import { RolesAndPermissionsModule } from '../../module';
 import { PermissionMatrixVersionRepository } from './contract';
 
-const stamp = Date.now().toString(36).slice(-6);
+const stamp = (Math.random().toString(36).slice(2, 8) + Date.now().toString(36)).slice(0, 6);
 
 describe('PermissionMatrixVersionRepository (supporting tests, ST-ADM01-014-BE-03)', () => {
   let prisma: PrismaService;

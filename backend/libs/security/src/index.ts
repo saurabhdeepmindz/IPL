@@ -20,3 +20,9 @@
 
 export * from './rate-limit/rate-limiter.service';
 export * from './module';
+export * from './rate-limit/rate-limited.decorator';
+export * from './rate-limit/rate-limit.guard';
+export * from './http/security-headers.middleware';
+export * from './http/cors-options';
+export * from './http/secure-bootstrap';
+export * from './outbound/outbound-call.client';

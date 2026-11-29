@@ -18,9 +18,10 @@
  * @status         built
  */
 
-import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { okResponse } from '@libs/common';
+import { RateLimitGuard, RateLimited } from '@libs/security';
 import { RequirePermission, SessionUser } from '@libs/core';
 import { UserInput, UsersCommandService } from '@libs/users';
 import { ImportRowDto, ImportUsersDto } from '../../dtos/users/import-users.dto';
@@ -51,6 +52,8 @@ const toInput = (r: ImportRowDto): UserInput => ({
  *   contracts: API-USR-09
  *   lld:       LLD-EPIC-ADM-01 v0.30 section 6.2
  */
+@UseGuards(RateLimitGuard)
+@RateLimited('upload')
 @Controller('users/import')
 export class UsersImportController {
   constructor(private readonly command: UsersCommandService) {}

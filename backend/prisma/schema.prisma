@@ -414,8 +414,26 @@ model AuditLog {
   code          String?  @db.VarChar(40)
   /// When it happened
   createdAt     DateTime @default(now()) @map("created_at")
+  /// The chain the row belongs to: the company code, or GLOBAL (EPIC-SEC-01)
+  chain         String?  @db.VarChar(10)
+  /// Hash of the row before this one in the chain
+  prevHash      String?  @map("prev_hash") @db.Char(64)
+  /// Hash of this row (with prevHash)
+  entryHash     String?  @map("entry_hash") @db.Char(64)
+  /// Order of writing; every new row gets the next number
+  seq           BigInt   @default(autoincrement())
 
   @@index([entity, entityKey])
   @@index([actor, createdAt])
+  @@index([chain, seq])
   @@map("audit_log")
+}
+
+/// The last hash of each audit chain; locked while a row is added (EPIC-SEC-01)
+model AuditChainHead {
+  chain     String   @id @db.VarChar(10)
+  lastHash  String   @map("last_hash") @db.Char(64)
+  updatedAt DateTime @map("updated_at")
+
+  @@map("audit_chain_head")
 }

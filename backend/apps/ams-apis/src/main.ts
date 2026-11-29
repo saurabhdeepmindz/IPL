@@ -16,6 +16,8 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { SecureBootstrap } from '@libs/security';
 import { AmsApisModule } from './module';
 
 /**
@@ -26,13 +28,10 @@ import { AmsApisModule } from './module';
  * @async
  */
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AmsApisModule);
+  const app = await NestFactory.create<NestExpressApplication>(AmsApisModule);
   app.setGlobalPrefix('api/v1');
   const config = app.get(ConfigService);
-  app.enableCors({
-    origin: config.get<string[]>('http.corsOrigins'),
-    credentials: true,
-  });
+  SecureBootstrap.apply(app, config);
   await app.listen(config.get<number>('app.port') ?? 3000);
 }
 

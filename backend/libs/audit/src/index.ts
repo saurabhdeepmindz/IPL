@@ -17,3 +17,4 @@
 export * from './module';
 export * from './services';
 export * from './repositories/audit-log';
+export * from './audit-chain';
