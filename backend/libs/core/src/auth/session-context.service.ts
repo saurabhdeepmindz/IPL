@@ -68,13 +68,14 @@ export class SessionContextService {
    * @param user The signed-in user
    * @param companyCode The company chosen (already checked)
    * @param financialYear The year chosen (already checked)
+   * @param workspace The active workspace (role code, already checked); left out when only the company changes
    * @returns The new access token and its life in seconds
    * @throws SessionEndedException The session no longer exists
    */
-  async apply(sessionId: string, user: SessionUser, companyCode: string, financialYear: string): Promise<{ accessToken: string; expiresIn: number }> {
+  async apply(sessionId: string, user: SessionUser, companyCode: string, financialYear: string, workspace?: string): Promise<{ accessToken: string; expiresIn: number }> {
     const record = await this.redis.getJson<SessionRecord>('session:' + sessionId);
     if (!record) throw new SessionEndedException();
-    await this.redis.setJson('session:' + sessionId, { ...record, company: companyCode, financialYear } satisfies SessionRecord, REFRESH_SECONDS);
+    await this.redis.setJson('session:' + sessionId, { ...record, company: companyCode, financialYear, workspace } satisfies SessionRecord, REFRESH_SECONDS);
     return this.tokens.issueAccess({
       sub: record.userId,
       emp: record.employeeCode,
@@ -82,6 +83,7 @@ export class SessionContextService {
       dept: record.departmentId ?? user.departmentId,
       sid: sessionId,
       fy: financialYear,
+      ...(workspace ? { ws: workspace } : {}),
       ...(record.mustChange ? { mcp: true } : {}),
     });
   }

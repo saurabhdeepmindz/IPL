@@ -23,11 +23,15 @@ const BASE = 'http://localhost:3001';
 const MONTHS: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
 const json = (body: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-/** Signs the browser in as the HF demo Administrator without calling the API: the marker cookie and the stored user. */
+/** Signs the browser in as the HF demo Administrator without calling the API: the marker cookie and the stored user (with the financial year and the Administrator workspace, as a real session holds them since R21). */
 async function signedIn(page: Page, context: BrowserContext) {
   await context.addCookies([{ name: 'ams_session', value: '1', url: BASE }]);
+  // the header workspace box reads GET /me (R21): the stub answers it like a real session, one company and the Administrator workspace
+  await page.route('**/me', (r) =>
+    r.fulfill(json({ data: { employeeCode: '10002', name: 'A. Kumar', department: null, designation: null, companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' }, workspaces: [{ code: 'ADMINISTRATOR', name: 'Administrator', route: '/dashboard' }], lastWorkspace: null }], financialYears: [{ label: '2026-27', current: true }], context: { companyCode: '1000', financialYear: '2026-27', workspace: 'ADMINISTRATOR' }, helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false } } })),
+  );
   await page.addInitScript(() => {
-    sessionStorage.setItem('ams-session', JSON.stringify({ state: { status: 'signedIn', user: { userId: 'u1', employeeCode: '10002', name: 'A. Kumar', team: 'IT team', companyCode: '1000' } }, version: 0 }));
+    sessionStorage.setItem('ams-session', JSON.stringify({ state: { status: 'signedIn', user: { userId: 'u1', employeeCode: '10002', name: 'A. Kumar', team: 'IT team', companyCode: '1000', financialYear: '2026-27', workspace: 'ADMINISTRATOR' }, landing: { role: 'ADMINISTRATOR', route: '/dashboard' } }, version: 0 }));
   });
 }
 

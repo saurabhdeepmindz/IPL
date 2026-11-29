@@ -65,7 +65,7 @@ def test_tc_lgn03_002_p01(api, db, local_user, grant_role):
     res = choose(api, token, "IPL")
     assert res.status_code == 200, res.text
     data = res.json()["data"]
-    assert data["context"] == {"companyCode": "IPL", "financialYear": current_year()}
+    assert data["context"] == {"companyCode": "IPL", "financialYear": current_year(), "workspace": "ADMINISTRATOR"}
     assert data["accessToken"].count(".") == 2 and data["expiresIn"] == 900
     new = data["accessToken"]
     assert requests.get(f"{api}/me", headers=bearer(new), timeout=10).json()["data"]["context"] == data["context"]
@@ -89,11 +89,11 @@ def test_tc_lgn03_002_p02(api, db, local_user, grant_role):
     assert second.status_code == 200, second.text
     assert second.json()["data"]["context"]["companyCode"] == "IPLFB"
     now = requests.get(f"{api}/me", headers=bearer(second.json()["data"]["accessToken"]), timeout=10).json()["data"]["context"]
-    assert now == {"companyCode": "IPLFB", "financialYear": current_year()}
+    assert {k: v for k, v in now.items() if k != "workspace"} == {"companyCode": "IPLFB", "financialYear": current_year()}
     renewed = requests.post(f"{AUTH}/refresh", headers={"Cookie": f"ams_refresh={cookie}"}, timeout=15)
     assert renewed.status_code == 200, renewed.text
     after = requests.get(f"{api}/me", headers=bearer(renewed.json()["data"]["accessToken"]), timeout=10).json()["data"]["context"]
-    assert after == {"companyCode": "IPLFB", "financialYear": current_year()}
+    assert {k: v for k, v in after.items() if k != "workspace"} == {"companyCode": "IPLFB", "financialYear": current_year()}
 
 
 def test_tc_lgn03_002_p03(api, db, local_user, grant_role):

@@ -26,6 +26,8 @@ export interface SessionUser {
   companyCode: string;
   /** The financial year chosen in this session, for example 2026-27 (EPIC-LGN-03). */
   financialYear?: string;
+  /** The active workspace (role code, for example PROCESSOR); absent before one is chosen (EPIC-LGN-05). */
+  workspace?: string;
 }
 
 interface SessionState {
@@ -40,6 +42,8 @@ interface SessionState {
   signOut: () => void;
   /** Store the company, year and landing page chosen on the company screen (EPIC-LGN-03). */
   setContext: (context: { companyCode: string; financialYear: string }, landing: { role: string; route: string }) => void;
+  /** Store the workspace chosen in the header; its page becomes the landing page (EPIC-LGN-05). */
+  setWorkspace: (workspace: { role: string; route: string }) => void;
 }
 
 /** Session store. The user is kept in the browser tab (session storage) so a reload still shows who is signed in; tokens are never stored here. */
@@ -51,7 +55,8 @@ export const useSessionStore = create<SessionState>()(
       landing: null,
       signIn: (user) => set({ status: 'signedIn', user, landing: null }),
       signOut: () => set({ status: 'signedOut', user: null, landing: null }),
-      setContext: (context, landing) => set((s) => ({ user: s.user ? { ...s.user, companyCode: context.companyCode, financialYear: context.financialYear } : s.user, landing })),
+      setContext: (context, landing) => set((s) => ({ user: s.user ? { ...s.user, companyCode: context.companyCode, financialYear: context.financialYear, workspace: landing.role } : s.user, landing })),
+      setWorkspace: (workspace) => set((s) => ({ user: s.user ? { ...s.user, workspace: workspace.role } : s.user, landing: workspace })),
     }),
     { name: 'ams-session', storage: createJSONStorage(() => sessionStorage), partialize: (s) => ({ status: s.status, user: s.user, landing: s.landing }) },
   ),

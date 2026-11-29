@@ -90,8 +90,8 @@ test.describe('User chooses company and financial year (US-LGN03-003)', () => {
     await tid(page, 'choose-go').click();
     const answer = await saved;
     expect(answer.status()).toBe(200);
-    const body = (await answer.json()) as { data: { context: { companyCode: string; financialYear: string }; landing: { role: string; route: string } } };
-    expect(body.data.context).toEqual({ companyCode: 'IPL', financialYear: currentYear() });
+    const body = (await answer.json()) as { data: { context: { companyCode: string; financialYear: string; workspace?: string }; landing: { role: string; route: string } } };
+    expect(body.data.context).toEqual({ companyCode: 'IPL', financialYear: currentYear(), workspace: 'ADMINISTRATOR' });
     expect(body.data.landing).toEqual({ role: 'ADMINISTRATOR', route: '/dashboard' });
     await page.waitForURL('**/dashboard');
     await shot(page, 'TC-LGN03-003-E03_landing');

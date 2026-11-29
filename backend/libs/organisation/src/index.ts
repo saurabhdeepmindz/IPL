@@ -16,6 +16,7 @@
 
 export * from './module';
 export * from './repositories/user-company-role';
+export * from './repositories/user-workspace';
 export * from './ports/masters.port';
 export * from './repositories/masters';
 export * from './repositories/masters-read';

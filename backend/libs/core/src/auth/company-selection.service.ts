@@ -30,6 +30,7 @@ import { SessionUser } from '../authorization/session-user.interface';
 import { SessionEndedException } from './errors';
 import { CompanyNotAllowedException, InvalidYearException } from './errors';
 import { LandingResolver } from './landing.resolver';
+import { WorkspaceService } from './workspace.service';
 import { ContextResult, MeCompany, ProfileInput } from './me-profile.types';
 import { SessionContextService } from './session-context.service';
 
@@ -57,6 +58,7 @@ export class CompanySelectionService {
     private readonly context: SessionContextService,
     private readonly landing: LandingResolver,
     private readonly audit: AuditService,
+    private readonly workspaces: WorkspaceService,
   ) {}
 
   /**
@@ -85,9 +87,9 @@ export class CompanySelectionService {
     const grants = await this.roles.listCompaniesByUser(user.userId, startOfIndianDay());
     return {
       user: { employeeCode: user.employeeCode, fullName: record?.fullName ?? '', department: record?.departmentName ?? null, designation: record?.designationName ?? null },
-      companies: this.activeCompanies(grants),
+      companies: await this.activeCompanies(user.userId, grants),
       years: this.years.list(now),
-      context: user.companyCode && user.financialYear ? { companyCode: user.companyCode, financialYear: user.financialYear } : null,
+      context: user.companyCode && user.financialYear ? { companyCode: user.companyCode, financialYear: user.financialYear, workspace: user.workspace ?? null } : null,
       helpdesk: {
         phone: this.settings.get('helpdesk.phone'),
         email: this.settings.get('helpdesk.email'),
@@ -127,23 +129,32 @@ export class CompanySelectionService {
     if (held.length === 0) throw new CompanyNotAllowedException();
     if (!this.years.isValid(dto.financialYear, now)) throw new InvalidYearException();
     if (!user.sessionId) throw new SessionEndedException();
-    const token = await this.context.apply(user.sessionId, user, dto.companyCode, dto.financialYear);
     const order = this.settings.get('landing.order').split(',').map((code) => code.trim()).filter(Boolean);
-    const landing = this.landing.resolve(held.map((g) => g.roleCode), order);
+    const landing = await this.workspaces.startFor(user.userId, dto.companyCode, held.map((g) => g.roleCode), order);
+    const token = await this.context.apply(user.sessionId, user, dto.companyCode, dto.financialYear, landing.role);
     const after = { companyCode: dto.companyCode, financialYear: dto.financialYear };
     const before = user.companyCode && user.financialYear ? { companyCode: user.companyCode, financialYear: user.financialYear } : null;
     await this.audit.recordChange({ actor: user.employeeCode, companyCode: dto.companyCode, entity: 'SessionContext', entityKey: user.employeeCode, before, after, reason: before ? 'Company switched' : 'Company chosen' });
-    return { context: after, landing, accessToken: token.accessToken, expiresIn: token.expiresIn };
+    return { context: { ...after, workspace: landing.role }, landing, workspace: landing.role, accessToken: token.accessToken, expiresIn: token.expiresIn };
   }
 
   /** Keeps only the Active roles, and drops a company that has none left. */
-  private activeCompanies(grants: Awaited<ReturnType<UserCompanyRoleRepository['listCompaniesByUser']>>): MeCompany[] {
+  private async activeCompanies(userId: string, grants: Awaited<ReturnType<UserCompanyRoleRepository['listCompaniesByUser']>>): Promise<MeCompany[]> {
     const order = this.settings.get('landing.order').split(',').map((code) => code.trim()).filter(Boolean);
-    return grants
-      .map((g) => {
-        const active = g.roles.filter((r) => r.roleStatus === 'ACTIVE');
-        return { code: g.companyCode, name: g.companyName, roles: active.map((r) => r.roleName), landing: this.landing.resolve(active.map((r) => r.roleCode), order) };
-      })
-      .filter((c) => c.roles.length > 0);
+    const companies: MeCompany[] = [];
+    for (const g of grants) {
+      const active = g.roles.filter((r) => r.roleStatus === 'ACTIVE');
+      if (active.length === 0) continue;
+      const codes = active.map((r) => r.roleCode);
+      companies.push({
+        code: g.companyCode,
+        name: g.companyName,
+        roles: active.map((r) => r.roleName),
+        landing: await this.workspaces.startFor(userId, g.companyCode, codes, order),
+        workspaces: this.workspaces.itemsFor(active, order),
+        lastWorkspace: await this.workspaces.lastFor(userId, g.companyCode, codes),
+      });
+    }
+    return companies;
   }
 }

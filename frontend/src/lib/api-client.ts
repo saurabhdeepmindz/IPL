@@ -82,15 +82,17 @@ export function createApiClient(adapter?: AxiosAdapter, refreshUrl: string = REF
         endSession();
         throw apiError;
       }
+      let token: string;
       try {
-        const token = await refresh();
-        config._retried = true;
-        config.headers.set('Authorization', `Bearer ${token}`);
-        return await client.request(config);
-      } catch (retryError) {
+        token = await refresh();
+      } catch (refreshError) {
+        // only a failed refresh ends the session; DEF-LGN-001: a retried call refused with 403 or 500 must not (a second 401 ends it above)
         endSession();
-        throw toApiError(retryError);
+        throw toApiError(refreshError);
       }
+      config._retried = true;
+      config.headers.set('Authorization', `Bearer ${token}`);
+      return client.request(config);
     },
   );
   return client;

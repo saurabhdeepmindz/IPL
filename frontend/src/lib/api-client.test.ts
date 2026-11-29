@@ -87,6 +87,19 @@ describe('ST-ADM01-000-FE-02 API client', () => {
     expect(useSessionStore.getState().status).toBe('signedOut');
   });
 
+  /** DEF-LGN-001: a call that failed with 401, was retried after a good refresh and then answered 403 (a right the user does not have) ended the session. */
+  it('a retried call refused with 403 does not sign the user out', async () => {
+    const net = fakeNetwork({
+      '/masters': [unauth, { status: 403, data: { error: { code: 'FORBIDDEN', message: 'No', fields: [] } } }],
+      [REFRESH_PATH]: [{ status: 200, data: { data: { accessToken: 't4' } } }],
+    });
+    useSessionStore.getState().signIn({ userId: 'u', employeeCode: '10001', companyCode: 'IPL' });
+    const api = createApiClient(net.adapter);
+    await expect(api.get('/masters')).rejects.toMatchObject({ status: 403 });
+    expect(getAccessToken()).toBe('t4');
+    expect(useSessionStore.getState().status).toBe('signedIn');
+  });
+
   it('a failed refresh signs the user out', async () => {
     const net = fakeNetwork({ '/users': [unauth], [REFRESH_PATH]: [unauth] });
     useSessionStore.getState().signIn({ userId: 'u', employeeCode: '10001', companyCode: 'IPL' });

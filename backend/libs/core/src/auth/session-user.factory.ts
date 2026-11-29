@@ -43,6 +43,6 @@ export class SessionUserFactory {
    * @dependencies none
    */
   fromClaims(claims: AccessClaims): SessionUser {
-    return { userId: claims.sub, employeeCode: claims.emp, companyCode: claims.company, departmentId: claims.dept ?? null, ...(claims.fy ? { financialYear: claims.fy } : {}), ...(claims.sid ? { sessionId: claims.sid } : {}) };
+    return { userId: claims.sub, employeeCode: claims.emp, companyCode: claims.company, departmentId: claims.dept ?? null, ...(claims.fy ? { financialYear: claims.fy } : {}), ...(claims.ws ? { workspace: claims.ws } : {}), ...(claims.sid ? { sessionId: claims.sid } : {}) };
   }
 }

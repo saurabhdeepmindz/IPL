@@ -20,13 +20,15 @@ import { createContext, useContext, type ReactNode } from 'react';
 interface ShellSlots {
   /** The company and financial year box of the top bar */
   companySwitcher?: ReactNode;
+  /** The workspace (role) box of the top bar (EPIC-LGN-05) */
+  workspaceSwitcher?: ReactNode;
 }
 
 const ShellSlotsContext = createContext<ShellSlots>({});
 
 /** Gives the shell below it its slots. */
-export function ShellSlotsProvider({ companySwitcher, children }: ShellSlots & { children: ReactNode }) {
-  return <ShellSlotsContext.Provider value={{ companySwitcher }}>{children}</ShellSlotsContext.Provider>;
+export function ShellSlotsProvider({ companySwitcher, workspaceSwitcher, children }: ShellSlots & { children: ReactNode }) {
+  return <ShellSlotsContext.Provider value={{ companySwitcher, workspaceSwitcher }}>{children}</ShellSlotsContext.Provider>;
 }
 
 /** The slots of the nearest provider (none when there is no provider). */

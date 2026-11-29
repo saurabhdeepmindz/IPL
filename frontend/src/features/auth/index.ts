@@ -29,6 +29,8 @@ export { RoleDashboardPlaceholder } from './components/RoleDashboardPlaceholder'
 export { SetPasswordPage } from './components/SetPasswordPage';
 export { SignInPage } from './components/SignInPage';
 export { SsoStatusPage } from './components/SsoStatusPage';
+export { WorkspaceSwitcher } from './components/WorkspaceSwitcher';
 export { useMe, useSelectContext } from './hooks/useMe';
+export { useSelectWorkspace } from './hooks/useSelectWorkspace';
 export { dashboardName } from './utils/landing.map';
 export { readContext, rememberContext } from './utils/rememberChoices';

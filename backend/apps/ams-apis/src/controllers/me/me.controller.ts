@@ -23,8 +23,9 @@
 import { Body, Controller, Get, Put, Req } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { okResponse } from '@libs/common';
-import { CompanySelectionService, SessionRoute, SessionUser } from '@libs/core';
+import { CompanySelectionService, SessionRoute, SessionUser, WorkspaceService } from '@libs/core';
 import { SelectContextDto } from '../../dtos/me/select-context.dto';
+import { SelectWorkspaceDto } from '../../dtos/me/select-workspace.dto';
 import { MeProfileTransformer } from '../../transformer/me-profile.transformer';
 
 /**
@@ -45,6 +46,7 @@ import { MeProfileTransformer } from '../../transformer/me-profile.transformer';
 export class MeController {
   constructor(
     private readonly selection: CompanySelectionService,
+    private readonly workspaces: WorkspaceService,
     private readonly profiles: MeProfileTransformer,
   ) {}
 
@@ -101,5 +103,33 @@ export class MeController {
   @Put('context')
   async selectContext(@Body() dto: SelectContextDto, @Req() req: { user: SessionUser }): Promise<unknown> {
     return okResponse(await this.selection.select(dto, req.user));
+  }
+
+  /**
+   * selectWorkspace.
+   *
+   * In plain words: switches the workspace (role) of the session and returns the page of that role and a new access token.
+   *
+   * @epic      EPIC-LGN-05
+   * @story     US-LGN05-001
+   * @subtask   ST-LGN05-001-BE-02
+   * @frd       FR-040.4
+   * @workflow  UF-03
+   * @contract  API-ME-03
+   * @ac        AC-US-LGN05-001-01, AC-US-LGN05-001-02, AC-US-LGN05-001-03, AC-US-LGN05-001-04
+   * @lld       LLD-EPIC-LGN-05 v0.1 §3
+   * @status    built
+   *
+   * @dependencies WorkspaceService.switch
+   *
+   * @param dto The role code chosen
+   * @param req The request with the signed-in user
+   * @returns The workspace, its page and the new access token
+   */
+  @SessionRoute()
+  @ApiOperation({ summary: 'Switch the workspace (role) of the session (API-ME-03)' })
+  @Put('workspace')
+  async selectWorkspace(@Body() dto: SelectWorkspaceDto, @Req() req: { user: SessionUser }): Promise<unknown> {
+    return okResponse(await this.workspaces.switch(dto, req.user));
   }
 }

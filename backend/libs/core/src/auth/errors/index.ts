@@ -21,11 +21,13 @@ export * from './invalid-state.exception';
 export * from './invalid-year.exception';
 export * from './link-expired.exception';
 export * from './not-required.exception';
+export * from './no-context.exception';
 export * from './password-policy.exception';
 export * from './password-reused.exception';
 export * from './rate-limited.exception';
 export * from './same-as-temporary.exception';
 export * from './session-ended.exception';
+export * from './workspace-not-allowed.exception';
 
 /** The exceptions of the identity provider are re-exported here (they were part of the sign-in errors). */
 export { IdentityProviderUnavailableException, NoAmsAccountException, SignInCancelledException } from '@libs/integrations';

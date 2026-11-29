@@ -347,6 +347,25 @@ model UserCompanyRole {
   @@map("user_company_roles")
 }
 
+/// The workspace (role) a user used last in a company, so that AMS opens it next time.
+/// @epic EPIC-LGN-05
+/// @story US-LGN05-001
+model UserWorkspace {
+  /// Internal key
+  id          String   @id @default(uuid()) @db.Uuid
+  /// The user
+  userId      String   @map("user_id") @db.Uuid
+  /// Company code
+  companyCode String   @map("company_code") @db.VarChar(10)
+  /// Code of the role used as workspace, for example PROCESSOR
+  roleCode    String   @map("role_code") @db.VarChar(30)
+  /// When it was last switched
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([userId, companyCode])
+  @@map("user_workspaces")
+}
+
 /// One saved version of the permission matrix. Its id is the matrixVersion of the matrix API.
 /// @epic EPIC-ADM-01
 /// @story US-ADM01-014

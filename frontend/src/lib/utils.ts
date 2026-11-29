@@ -89,3 +89,12 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
 /** 28-Oct-2026 from an ISO date (UTC, so the day does not move with the computer). */
 export const formatDay = (iso: string): string =>
   new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso)).replace(/ /g, '-');
+
+/** A role code as a name: REPORT_VIEWER becomes Report Viewer (used until the profile gives the real name). */
+export const roleLabel = (code: string): string =>
+  code
+    .toLowerCase()
+    .split('_')
+    .filter(Boolean)
+    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .join(' ');

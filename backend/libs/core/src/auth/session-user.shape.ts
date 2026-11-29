@@ -26,4 +26,6 @@ export interface AccessClaims {
   mcp?: boolean;
   /** The financial year chosen in this session (set by API-ME-02, EPIC-LGN-03). */
   fy?: string;
+  /** The active workspace (role code) of the session (set by API-ME-02 and API-ME-03, EPIC-LGN-05). */
+  ws?: string;
 }

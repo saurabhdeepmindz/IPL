@@ -22,13 +22,14 @@
 
 import { Test } from '@nestjs/testing';
 import { AuditService } from '@libs/audit';
-import { FinancialYearService, UserCompanyRoleRepository } from '@libs/organisation';
+import { FinancialYearService, UserCompanyRoleRepository, UserWorkspaceRepository } from '@libs/organisation';
 import { SETTING_DEFAULTS, SettingsService } from '@libs/settings';
 import { UserRepository } from '@libs/users';
 import { CompanySelectionService } from './company-selection.service';
 import { CompanyNotAllowedException, InvalidYearException } from './errors';
 import { LandingResolver } from './landing.resolver';
 import { SessionContextService } from './session-context.service';
+import { WorkspaceService } from './workspace.service';
 
 type Grant = { roleCode: string; roleStatus: 'ACTIVE' | 'INACTIVE' };
 const grant = (roleCode: string, roleStatus: 'ACTIVE' | 'INACTIVE' = 'ACTIVE'): Grant => ({ roleCode, roleStatus });
@@ -37,7 +38,7 @@ const user = { userId: 'user-a', employeeCode: '11111', companyCode: '', departm
 const YEAR = new FinancialYearService().list(new Date())[0].label;
 
 /** Builds the service with fakes. `grants` maps a company to the roles the user holds there today. */
-async function make(grants: Record<string, Grant[]>) {
+async function make(grants: Record<string, Grant[]>, last: string | null = null) {
   const roles = { listByUser: jest.fn(async (_userId: string, companyCode: string) => grants[companyCode] ?? []) };
   const context = { apply: jest.fn(async () => ({ accessToken: 'new-token', expiresIn: 900 })) };
   const audit = { recordChange: jest.fn(async () => 'audit-1') };
@@ -46,6 +47,8 @@ async function make(grants: Record<string, Grant[]>) {
       CompanySelectionService,
       FinancialYearService,
       LandingResolver,
+      WorkspaceService,
+      { provide: UserWorkspaceRepository, useValue: { findLast: jest.fn(async () => last), save: jest.fn() } },
       { provide: UserCompanyRoleRepository, useValue: roles },
       { provide: UserRepository, useValue: {} },
       { provide: SettingsService, useValue: { get: (k: keyof typeof SETTING_DEFAULTS) => SETTING_DEFAULTS[k] } },
@@ -62,8 +65,8 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     const { service, context } = await make({ IPL: [grant('INITIATOR')] });
     const result = await service.select({ companyCode: 'IPL', financialYear: YEAR }, user);
     expect(context.apply).toHaveBeenCalledTimes(1);
-    expect(context.apply).toHaveBeenCalledWith('sid-1', user, 'IPL', YEAR);
-    expect(result).toMatchObject({ context: { companyCode: 'IPL', financialYear: YEAR }, accessToken: 'new-token', expiresIn: 900 });
+    expect(context.apply).toHaveBeenCalledWith('sid-1', user, 'IPL', YEAR, 'INITIATOR');
+    expect(result).toMatchObject({ context: { companyCode: 'IPL', financialYear: YEAR }, accessToken: 'new-token', expiresIn: 900, workspace: 'INITIATOR' });
   });
 
   /** @tc TC-LGN03-002-J02 @story US-LGN03-002 @ac AC-US-LGN03-002-02 @subtask ST-LGN03-002-BE-03 In plain words: a user who chose one company and then another moves to the second; the session holds one company only. */
@@ -71,7 +74,7 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     const { service, context } = await make({ IPL: [grant('INITIATOR')], IPLFB: [grant('AUDITOR')] });
     await service.select({ companyCode: 'IPL', financialYear: YEAR }, user);
     const second = await service.select({ companyCode: 'IPLFB', financialYear: YEAR }, { ...user, companyCode: 'IPL' });
-    expect(context.apply).toHaveBeenLastCalledWith('sid-1', expect.anything(), 'IPLFB', YEAR);
+    expect(context.apply).toHaveBeenLastCalledWith('sid-1', expect.anything(), 'IPLFB', YEAR, 'AUDITOR');
     expect(second.context.companyCode).toBe('IPLFB');
   });
 
@@ -141,7 +144,8 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     const roles = { listByUser: jest.fn(async () => [grant('ADMINISTRATOR'), grant('FINANCE')]) };
     const module = await Test.createTestingModule({
       providers: [
-        CompanySelectionService, FinancialYearService, LandingResolver,
+        CompanySelectionService, FinancialYearService, LandingResolver, WorkspaceService,
+        { provide: UserWorkspaceRepository, useValue: { findLast: async () => null, save: async () => undefined } },
         { provide: UserCompanyRoleRepository, useValue: roles },
         { provide: UserRepository, useValue: {} },
         { provide: SettingsService, useValue: { get: (k: string) => (k === 'landing.order' ? 'FINANCE,ADMINISTRATOR' : '') } },
@@ -151,5 +155,17 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     }).compile();
     const result = await module.get(CompanySelectionService).select({ companyCode: 'IPL', financialYear: YEAR }, user);
     expect(result.landing.role).toBe('FINANCE');
+  });
+});
+
+describe('CompanySelectionService.select opens the last workspace (US-LGN05-001)', () => {
+  /** @tc TC-LGN05-001-J10 @story US-LGN05-001 @ac AC-US-LGN05-001-05 @subtask ST-LGN05-001-BE-03 In plain words: choosing the company opens the last workspace used and starts the session in it. */
+  it('TC-LGN05-001-J10 the last workspace used opens and the session starts in it', async () => {
+    const { service, context } = await make({ IPL: [grant('INITIATOR'), grant('PROCESSOR')] }, 'INITIATOR');
+    const result = await service.select({ companyCode: 'IPL', financialYear: YEAR }, user);
+    expect(result.landing).toEqual({ role: 'INITIATOR', route: '/landing/initiator' });
+    expect(result.workspace).toBe('INITIATOR');
+    expect(result.context.workspace).toBe('INITIATOR');
+    expect(context.apply).toHaveBeenCalledWith('sid-1', user, 'IPL', YEAR, 'INITIATOR');
   });
 });

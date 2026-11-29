@@ -21,12 +21,13 @@
 
 import { Test } from '@nestjs/testing';
 import { AuditService } from '@libs/audit';
-import { FinancialYearService, UserCompanyRoleRepository } from '@libs/organisation';
+import { FinancialYearService, UserCompanyRoleRepository, UserWorkspaceRepository } from '@libs/organisation';
 import { SettingsService } from '@libs/settings';
 import { UserRepository } from '@libs/users';
 import { CompanySelectionService } from './company-selection.service';
 import { LandingResolver } from './landing.resolver';
 import { SessionContextService } from './session-context.service';
+import { WorkspaceService } from './workspace.service';
 
 interface CompanyRows {
   companyCode: string;
@@ -38,7 +39,7 @@ const A = { userId: 'user-a', employeeCode: '11111', companyCode: 'IPL', departm
 const B = { userId: 'user-b', employeeCode: '22222', companyCode: 'IPLFB', departmentId: null };
 const HELPDESK = { 'helpdesk.phone': '+91 00000 00000', 'helpdesk.email': 'helpdesk@ipl.example', 'helpdesk.hours': 'Mon-Sat, 9:00-18:00', 'helpdesk.placeholder': 'true', 'landing.order': 'ADMINISTRATOR,FINANCE,INITIATOR,PROCESSOR,AUDITOR,REPORT_VIEWER' } as Record<string, string>;
 
-async function make(byUser: Record<string, CompanyRows[]>) {
+async function make(byUser: Record<string, CompanyRows[]>, last: string | null = null) {
   const roles = { listCompaniesByUser: jest.fn(async (userId: string) => byUser[userId] ?? []) };
   const users = { findByCode: jest.fn(async (code: string) => ({ employeeCode: code, fullName: code === '11111' ? 'User A' : 'User B', departmentName: code === '11111' ? 'Information Technology' : null, designationName: code === '11111' ? 'Senior Manager' : null })) };
   const module = await Test.createTestingModule({
@@ -50,6 +51,8 @@ async function make(byUser: Record<string, CompanyRows[]>) {
       { provide: SettingsService, useValue: { get: (k: string) => HELPDESK[k] ?? '' } },
       { provide: SessionContextService, useValue: {} },
       LandingResolver,
+      WorkspaceService,
+      { provide: UserWorkspaceRepository, useValue: { findLast: jest.fn(async () => last), save: jest.fn() } },
       { provide: AuditService, useValue: {} },
     ],
   }).compile();
@@ -85,8 +88,8 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     });
     const profile = await service.profile(A);
     expect(profile.companies).toEqual([
-      { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
-      { code: 'IPLFB', name: 'IPL second company', roles: ['Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
+      { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' }, workspaces: [{ code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' }, { code: 'PROCESSOR', name: 'Processor', route: '/landing/inbox' }], lastWorkspace: null },
+      { code: 'IPLFB', name: 'IPL second company', roles: ['Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' }, workspaces: [{ code: 'PROCESSOR', name: 'Processor', route: '/landing/inbox' }], lastWorkspace: null },
     ]);
   });
 
@@ -99,7 +102,7 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
       ],
     });
     const profile = await service.profile(A);
-    expect(profile.companies).toEqual([{ code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator'], landing: { role: 'INITIATOR', route: '/landing/initiator' } }]);
+    expect(profile.companies).toEqual([{ code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator'], landing: { role: 'INITIATOR', route: '/landing/initiator' }, workspaces: [{ code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' }], lastWorkspace: null }]);
   });
 
   /** @defect DEF-ADM-001 In plain words: supporting test. At 00:30 in India (19:00 UTC of the day before) the roles are read for the Indian day, so a role that starts today in India counts. */
@@ -128,7 +131,7 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     const { service } = await make({});
     expect((await service.profile(A)).context).toBeNull();
     expect((await service.profile({ ...A, companyCode: '' })).context).toBeNull();
-    expect((await service.profile({ ...A, financialYear: '2026-27' })).context).toEqual({ companyCode: 'IPL', financialYear: '2026-27' });
+    expect((await service.profile({ ...A, financialYear: '2026-27' })).context).toEqual({ companyCode: 'IPL', financialYear: '2026-27', workspace: null });
   });
 
   /** @tc TC-LGN03-001-J04 @story US-LGN03-001 @ac AC-US-LGN03-001-04 @subtask ST-LGN03-001-BE-03 In plain words: a user with no company valid today gets an empty list and the helpdesk values, not an error. */
@@ -137,5 +140,18 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     const profile = await service.profile(A);
     expect(profile.companies).toEqual([]);
     expect(profile.helpdesk).toEqual({ phone: '+91 00000 00000', email: 'helpdesk@ipl.example', hours: 'Mon-Sat, 9:00-18:00', placeholder: true });
+  });
+});
+
+describe('CompanySelectionService.profile workspaces (US-LGN05-001)', () => {
+  /** @tc TC-LGN05-001-J09 @story US-LGN05-001 @ac AC-US-LGN05-001-05 @subtask ST-LGN05-001-BE-03 In plain words: the profile returns the last workspace used and the landing follows it; a role no longer held is ignored. */
+  it('TC-LGN05-001-J09 the profile returns the last workspace and the landing follows it', async () => {
+    const rows = { 'user-a': [{ companyCode: 'IPL', companyName: 'Indian Potash Limited', roles: [initiator, processor] }] };
+    const kept = await (await make(rows, 'INITIATOR')).service.profile(A);
+    expect(kept.companies[0].lastWorkspace).toBe('INITIATOR');
+    expect(kept.companies[0].landing).toEqual({ role: 'INITIATOR', route: '/landing/initiator' });
+    const gone = await (await make(rows, 'FINANCE')).service.profile(A);
+    expect(gone.companies[0].lastWorkspace).toBeNull();
+    expect(gone.companies[0].landing.role).toBe('PROCESSOR');
   });
 });

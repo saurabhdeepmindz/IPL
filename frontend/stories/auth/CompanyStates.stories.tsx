@@ -48,8 +48,25 @@ const several: MeProfile = {
   department: 'Purchase',
   designation: 'Manager',
   companies: [
-    { code: '1000', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
-    { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Report Viewer'], landing: { role: 'REPORT_VIEWER', route: '/landing/reports' } },
+    {
+      code: '1000',
+      name: 'Indian Potash Limited',
+      roles: ['Initiator', 'Processor'],
+      landing: { role: 'INITIATOR', route: '/landing/initiator' },
+      workspaces: [
+        { code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' },
+        { code: 'PROCESSOR', name: 'Processor', route: '/landing/inbox' },
+      ],
+      lastWorkspace: null,
+    },
+    {
+      code: '2000',
+      name: 'IPL Subsidiary (illustrative)',
+      roles: ['Report Viewer'],
+      landing: { role: 'REPORT_VIEWER', route: '/landing/reports' },
+      workspaces: [{ code: 'REPORT_VIEWER', name: 'Report Viewer', route: '/landing/reports' }],
+      lastWorkspace: null,
+    },
   ],
   financialYears: years,
   context: null,
@@ -62,7 +79,16 @@ const one: MeProfile = {
   name: 'S. Iyer',
   department: null,
   designation: null,
-  companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Initiator'], landing: { role: 'INITIATOR', route: '/landing/initiator' } }],
+  companies: [
+    {
+      code: '1000',
+      name: 'Indian Potash Limited',
+      roles: ['Initiator'],
+      landing: { role: 'INITIATOR', route: '/landing/initiator' },
+      workspaces: [{ code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' }],
+      lastWorkspace: null,
+    },
+  ],
 };
 
 /** A query client that already holds the public settings and the profile, so the page never calls the network. */
@@ -97,6 +123,18 @@ export const Opening: Story = {
   decorators: [
     (Story) => {
       useSessionStore.setState({ status: 'signedIn', user: { userId: '', employeeCode: '10234', name: 'R. Sharma', companyCode: '1000', financialYear: '2026-27' }, landing: { role: 'FINANCE', route: '/landing/finance' } });
+      return <Story />;
+    },
+    withProfile(several),
+  ],
+  render: () => <LandingGate />,
+};
+
+/** The Opening page of a two-role user (R. Sharma) on the first sign-in: it lists the other workspace and the first-sign-in note (EPIC-LGN-05). */
+export const OpeningTwoWorkspaces: Story = {
+  decorators: [
+    (Story) => {
+      useSessionStore.setState({ status: 'signedIn', user: { userId: '', employeeCode: '10234', name: 'R. Sharma', companyCode: '1000', financialYear: '2026-27', workspace: 'INITIATOR' }, landing: { role: 'INITIATOR', route: '/landing/initiator' } });
       return <Story />;
     },
     withProfile(several),

@@ -20,6 +20,8 @@ import { FinancialYearService } from './services/financial-year.service';
 import { MastersReadService } from './services/masters-read.service';
 import { UserCompanyRoleRepository } from './repositories/user-company-role/contract';
 import { UserCompanyRoleDatabaseRepository } from './repositories/user-company-role/database';
+import { UserWorkspaceRepository } from './repositories/user-workspace/contract';
+import { UserWorkspaceDatabaseRepository } from './repositories/user-workspace/database';
 
 /**
  * Organisation module.
@@ -35,7 +37,7 @@ import { UserCompanyRoleDatabaseRepository } from './repositories/user-company-r
  *   lld:       LLD-EPIC-ADM-01 v0.5 section 6.0
  */
 @Module({
-  providers: [{ provide: UserCompanyRoleRepository, useClass: UserCompanyRoleDatabaseRepository }, { provide: MastersReadRepository, useClass: MastersReadDatabaseRepository }, MastersReadService, FinancialYearService],
-  exports: [UserCompanyRoleRepository, MastersReadService, FinancialYearService],
+  providers: [{ provide: UserCompanyRoleRepository, useClass: UserCompanyRoleDatabaseRepository }, { provide: UserWorkspaceRepository, useClass: UserWorkspaceDatabaseRepository }, { provide: MastersReadRepository, useClass: MastersReadDatabaseRepository }, MastersReadService, FinancialYearService],
+  exports: [UserCompanyRoleRepository, UserWorkspaceRepository, MastersReadService, FinancialYearService],
 })
 export class OrganisationModule {}

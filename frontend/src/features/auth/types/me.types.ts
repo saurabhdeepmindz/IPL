@@ -28,7 +28,7 @@
  *   epics:     EPIC-LGN-03
  *   stories:   US-LGN03-003, US-LGN03-004, US-LGN03-005
  *   workflows: UF-03
- *   contracts: API-ME-01, API-ME-02
+ *   contracts: API-ME-01, API-ME-02, API-ME-03
  *   ac:        AC-US-LGN03-003-01
  *   lld:       LLD-EPIC-LGN-03 v0.4 section 6.1
  */
@@ -39,12 +39,23 @@ export interface Landing {
   route: string;
 }
 
+/** One workspace (role) of the user in a company and the page it opens (EPIC-LGN-05). */
+export interface WorkspaceItem {
+  code: string;
+  name: string;
+  route: string;
+}
+
 /** One company the user can work in today, with the names of the user's roles in it and the page AMS opens there (UX-LGN-15). */
 export interface MeCompany {
   code: string;
   name: string;
   roles: string[];
   landing: Landing;
+  /** The Active roles in landing order, each with its page (EPIC-LGN-05). */
+  workspaces: WorkspaceItem[];
+  /** The role last used in the company when still held, otherwise null (EPIC-LGN-05). */
+  lastWorkspace: string | null;
 }
 
 /** One financial year of the list; the current one is marked. */
@@ -57,6 +68,8 @@ export interface FinancialYear {
 export interface SessionContext {
   companyCode: string;
   financialYear: string;
+  /** The active workspace (role code); absent or null before one is chosen (EPIC-LGN-05). */
+  workspace?: string | null;
 }
 
 /** The helpdesk values of the no-access page. */
@@ -81,12 +94,24 @@ export interface MeProfile {
 }
 
 /** The body of the call API-ME-02. */
-export type ContextInput = SessionContext;
+export interface ContextInput {
+  companyCode: string;
+  financialYear: string;
+}
 
 /** The answer of API-ME-02 (data part). */
 export interface ContextResult {
   context: SessionContext;
   landing: Landing;
+  /** The role code the session starts in (EPIC-LGN-05). */
+  workspace?: string;
+  accessToken: string;
+  expiresIn: number;
+}
+
+/** The answer of API-ME-03 (data part): the workspace now active, with the page it opens, and a new token. */
+export interface WorkspaceResult {
+  workspace: Landing;
   accessToken: string;
   expiresIn: number;
 }

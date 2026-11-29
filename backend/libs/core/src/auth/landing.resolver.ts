@@ -77,4 +77,26 @@ export class LandingResolver {
     const role = first === 'INITIATOR' && roles.includes('PROCESSOR') ? 'PROCESSOR' : first;
     return { role, route: LANDING_ROUTES[role] ?? NEUTRAL_LANDING };
   }
+
+  /**
+   * routeOf.
+   *
+   * In plain words: the page a role opens; a role without its own page gets the neutral placeholder.
+   *
+   * @epic      EPIC-LGN-05
+   * @story     US-LGN05-001
+   * @subtask   ST-LGN05-001-BE-02
+   * @contract  API-ME-03
+   * @ac        AC-US-LGN05-001-07
+   * @lld       LLD-EPIC-LGN-05 v0.1 §3
+   * @status    built
+   *
+   * @dependencies none
+   *
+   * @param role The role code
+   * @returns The route of the page of that role
+   */
+  routeOf(role: string): string {
+    return LANDING_ROUTES[role] ?? NEUTRAL_LANDING;
+  }
 }

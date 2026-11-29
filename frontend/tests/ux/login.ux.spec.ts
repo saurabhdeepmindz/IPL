@@ -13,7 +13,7 @@
  * @epic       EPIC-LGN-01, EPIC-LGN-02
  * @story      US-LGN01-005, US-LGN01-006, US-LGN01-007, US-LGN02-006, US-LGN02-007, US-LGN02-008, US-LGN03-003, US-LGN03-004, US-LGN03-005
  * @workflow   UF-01
- * @tc         UX-LGN-01, UX-LGN-02, UX-LGN-04, UX-LGN-05, UX-LGN-06, UX-LGN-07, UX-LGN-08, UX-LGN-09, UX-LGN-10, UX-LGN-11
+ * @tc         UX-LGN-01, UX-LGN-02, UX-LGN-04, UX-LGN-05, UX-LGN-06, UX-LGN-07, UX-LGN-08, UX-LGN-09, UX-LGN-10, UX-LGN-11, UX-LGN-18
  * @lld            LLD-EPIC-LGN-01 v0.5 §15
  * @lld-file       docs/modules/LGN/lld/EPIC-LGN-01/LLD-EPIC-LGN-01-Sign-in-v0.5.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-01/pseudo-code/tests/ux/login.ux.spec.ts
@@ -113,8 +113,8 @@ const PROFILE_10002 = {
     department: 'Information Technology',
     designation: 'Senior Manager',
     companies: [
-      { code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } },
-      { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' } },
+      { code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' }, workspaces: [{ code: 'ADMINISTRATOR', name: 'Administrator', route: '/dashboard' }], lastWorkspace: null },
+      { code: '2000', name: 'IPL Subsidiary (illustrative)', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' }, workspaces: [{ code: 'ADMINISTRATOR', name: 'Administrator', route: '/dashboard' }], lastWorkspace: null },
     ],
     financialYears: [
       { label: '2026-27', current: true },
@@ -167,6 +167,36 @@ async function waitForOpeningPage(page: Page) {
   await page.getByTestId('opening').waitFor();
 }
 
+// UX-LGN-18 (R21): the Opening page of the HF demo user 10234 (R. Sharma, Initiator and Processor) on the first sign-in: the page lists the other workspace and the first-sign-in note. The profile of the stub holds the two workspaces and no last workspace.
+async function mockOpeningTwoRoles(page: Page) {
+  await mockConfig(page);
+  await page.context().addCookies([{ name: 'ams_session', value: '1', url: BASE }]);
+  const store = { state: { status: 'signedIn', user: { userId: '', employeeCode: '10234', name: 'R. Sharma', companyCode: '1000', financialYear: '2026-27', workspace: 'INITIATOR' }, landing: { role: 'INITIATOR', route: '/landing/initiator' } }, version: 0 };
+  await page.addInitScript((value) => sessionStorage.setItem('ams-session', value), JSON.stringify(store));
+  const company = {
+    code: '1000',
+    name: 'Indian Potash Limited',
+    roles: ['Initiator', 'Processor'],
+    landing: { role: 'INITIATOR', route: '/landing/initiator' },
+    workspaces: [{ code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' }, { code: 'PROCESSOR', name: 'Processor', route: '/landing/inbox' }],
+    lastWorkspace: null,
+  };
+  await page.route('**/me', (r) => r.fulfill(json({ data: { ...PROFILE_10002.data, employeeCode: '10234', name: 'R. Sharma', companies: [company], context: { companyCode: '1000', financialYear: '2026-27', workspace: 'INITIATOR' } } })));
+}
+
+// UX-LGN-17 (suggested) again: the HF writes the year as "FY 2026-27" and the dashboard names with their screen code; the app writes them without. The HF picture gets the app's words.
+async function useWordsOfApp(page: Page) {
+  await page.locator('#dl').evaluate((dl) => {
+    const dds = dl.querySelectorAll('dd');
+    dds[0].textContent = 'Indian Potash Limited · 1000';
+    dds[1].textContent = 'FY 2026-27';
+    const other = dds[4];
+    other.innerHTML = other.innerHTML.replace('Processor Dashboard (PRC-20)', 'Processor Dashboard');
+    const opens = dds[3];
+    opens.innerHTML = opens.innerHTML.replace('Initiator Dashboard (INI-51)', 'Initiator Dashboard').replace('>INI-51<', '>S51<');
+  });
+}
+
 // UX-LGN-01-remember (R15): the sign-in page of a device that remembers the employee code: the code is filled and "Remember my employee code on this device" is ticked. The HF picture gets the same by typing the code and ticking the box.
 async function deviceRemembersCode(page: Page) {
   await mockConfig(page);
@@ -213,6 +243,7 @@ const SCREENS: UxScreen[] = [
   { id: 'UX-LGN-09-company', hf: { file: '01-Login-User-Flow/HF-LGN-09-choose-company.html' }, app: { url: '/choose-work', prepare: mockChoose, steps: waitForChoosePage } },
   { id: 'UX-LGN-10-no-access', hf: { file: '01-Login-User-Flow/HF-LGN-10-no-company-access.html', steps: equaliseReference }, app: { url: '/no-company-access', prepare: mockNoCompany, steps: waitForNoAccessPage }, mask: ['.hf-contact .hf-mono', '.contact .mono'] },
   { id: 'UX-LGN-11-opening', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html' }, app: { url: '/choose-work/opening', prepare: mockOpening, steps: waitForOpeningPage } },
+  { id: 'UX-LGN-18-opening-two-roles', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html', suffix: '?u=10234', steps: useWordsOfApp }, app: { url: '/choose-work/opening', prepare: mockOpeningTwoRoles, steps: waitForOpeningPage } },
   { id: 'UX-LGN-01-remember', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html', steps: tickRememberInDesign }, app: { url: '/login', prepare: deviceRemembersCode } },
   { id: 'UX-LGN-01-sign-in-mobile', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html' }, app: { url: '/login', prepare: mockConfig }, viewport: { width: 390, height: 844 } },
 ];

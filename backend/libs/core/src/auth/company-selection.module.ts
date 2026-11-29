@@ -29,6 +29,7 @@ import { AuthCoreModule } from './auth-core.module';
 import { CompanySelectionService } from './company-selection.service';
 import { LandingResolver } from './landing.resolver';
 import { SessionContextService } from './session-context.service';
+import { WorkspaceService } from './workspace.service';
 import { TokenService } from './token.service';
 
 /**
@@ -46,7 +47,7 @@ import { TokenService } from './token.service';
  */
 @Module({
   imports: [OrganisationModule, UsersModule, SettingsModule, AuditModule, RedisModule, AuthCoreModule],
-  providers: [CompanySelectionService, SessionContextService, LandingResolver, TokenService],
-  exports: [CompanySelectionService],
+  providers: [CompanySelectionService, WorkspaceService, SessionContextService, LandingResolver, TokenService],
+  exports: [CompanySelectionService, WorkspaceService],
 })
 export class CompanySelectionModule {}

@@ -32,6 +32,17 @@ export interface MeCompany {
   name: string;
   roles: string[];
   landing: LandingChoice;
+  /** The Active roles of the user in the company in landing order, each with the page it opens (EPIC-LGN-05). */
+  workspaces: WorkspaceItem[];
+  /** The role code last used in the company when still held, otherwise null (EPIC-LGN-05). */
+  lastWorkspace: string | null;
+}
+
+/** One workspace (role) the user can work in. */
+export interface WorkspaceItem {
+  code: string;
+  name: string;
+  route: string;
 }
 
 /** One financial year of the list; the current one is marked. */
@@ -44,6 +55,8 @@ export interface FinancialYearItem {
 export interface SessionContextView {
   companyCode: string;
   financialYear: string;
+  /** The active workspace (role code); null when none is chosen yet (EPIC-LGN-05). */
+  workspace?: string | null;
 }
 
 /** The helpdesk values shown on the no-access page. */
@@ -81,6 +94,15 @@ export interface MeProfile {
 export interface ContextResult {
   context: SessionContextView;
   landing: LandingChoice;
+  /** The role code the session starts in (EPIC-LGN-05). */
+  workspace: string;
+  accessToken: string;
+  expiresIn: number;
+}
+
+/** The body of API-ME-03. */
+export interface WorkspaceResult {
+  workspace: LandingChoice;
   accessToken: string;
   expiresIn: number;
 }

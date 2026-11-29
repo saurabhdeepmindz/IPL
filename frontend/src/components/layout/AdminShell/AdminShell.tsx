@@ -8,7 +8,7 @@
  * Administration frame. In plain words: sidebar, top bar, breadcrumb and content of the high-fidelity design.
  *
  * @author  Deepmindz AMS team
- * @version 0.2.0
+ * @version 0.3.0
  * @since   2026-11-26
  *
  * @hf             HF-ADM shell (all HF-ADM pages)
@@ -28,6 +28,7 @@ import { hf, HF_SCOPE_PAGE } from '@/hf/hf';
 import { useShellSlots } from '../ShellSlots';
 import { HfIcon } from '@/hf/HfIcon';
 import { ADMIN_NAV } from '@/hf/admin-nav';
+import { roleLabel } from '@/lib/utils';
 import { useSessionStore } from '@/store/session.store';
 import '@/styles/hf-admin.css';
 import '@/styles/hf-overrides.css';
@@ -41,12 +42,16 @@ const initials = (name: string): string => name.replace(/[^A-Z]/g, '').slice(0, 
 
 /** The sidebar of the design: brand, groups with icons, the current screen marked, Collapse menu at the foot. */
 function Sidebar({ path }: { path: string }) {
+  const user = useSessionStore((s) => s.user);
+  const landing = useSessionStore((s) => s.landing);
+  // The menu follows the workspace (R21-D6): the Administrator items show in the Administrator workspace; any other workspace shows its own page only.
+  const otherWorkspace = !!user?.workspace && user.workspace !== 'ADMINISTRATOR';
   const bestRoute = ADMIN_NAV.flatMap((g) => g.items.map((i) => i.route)).filter((r): r is string => !!r && (path === r || path.startsWith(`${r}/`))).sort((a, b) => b.length - a.length)[0];
   const [open, setOpen] = useState<Record<string, boolean>>({ ...Object.fromEntries(ADMIN_NAV.filter((g) => g.items.some((i) => i.route === bestRoute)).map((g) => [g.key, true])) });
   const [collapsed, setCollapsed] = useState(false);
   return (
     <aside className={hf('sidebar')} data-collapsed={collapsed || undefined}>
-      <Link className={hf('brand')} href="/dashboard" aria-label="IPL AMS home">
+      <Link className={hf('brand')} href={otherWorkspace && landing ? landing.route : '/dashboard'} aria-label="IPL AMS home">
         <span className={hf('logo')}>
           IPL
           <br />
@@ -57,9 +62,16 @@ function Sidebar({ path }: { path: string }) {
           <small>Approval Management System</small>
         </span>
       </Link>
-      <nav className={hf('nav')} aria-label="Administration" data-testid="layout-menu">
-        <div className={hf('nav-label')}>Administration</div>
-        {ADMIN_NAV.map((g) => {
+      <nav className={hf('nav')} aria-label={otherWorkspace ? 'Workspace' : 'Administration'} data-testid="layout-menu">
+        {otherWorkspace ? (
+          <Link className={hf('nav-item', path === landing?.route && 'active')} href={landing?.route ?? '/'} title="Dashboard" aria-current={path === landing?.route ? 'page' : undefined}>
+            <HfIcon name="dashboard" />
+            <span>Dashboard</span>
+          </Link>
+        ) : (
+          <div className={hf('nav-label')}>Administration</div>
+        )}
+        {(otherWorkspace ? [] : ADMIN_NAV).map((g) => {
           if (g.route) {
             return (
               <Link key={g.key} className={hf('nav-item', path === g.route && 'active')} href={g.route} title={g.label} aria-current={path === g.route ? 'page' : undefined}>
@@ -107,8 +119,9 @@ function Sidebar({ path }: { path: string }) {
 /** The top bar of the design: notifications, company, financial year, workspace and the user. */
 function TopBar() {
   const user = useSessionStore((s) => s.user);
-  const { companySwitcher } = useShellSlots();
+  const { companySwitcher, workspaceSwitcher } = useShellSlots();
   const name = user?.name ?? user?.employeeCode ?? '-';
+  const workspace = user?.workspace ? roleLabel(user.workspace) : 'Administrator';
   return (
     <header className={hf('topbar')} data-testid="layout-topbar">
       <div className={hf('ctx')}>
@@ -123,18 +136,20 @@ function TopBar() {
             <small>Financial year</small>
             <b>
               <HfIcon name="calendar" size="sm" />
-              <span className={hf('fy-name')}>FY 2026-27</span>
+              <span className={hf('fy-name')}>{user?.financialYear ? `FY ${user.financialYear}` : '-'}</span>
               <HfIcon name="chevD" size="sm" />
             </b>
           </button>
         </div>
-        <div className={hf('ctx-select ws-fixed')}>
-          <small>Workspace</small>
-          <b>
-            <HfIcon name="key" size="sm" />
-            <span>Administrator</span>
-          </b>
-        </div>
+        {workspaceSwitcher ?? (
+          <div className={hf('ctx-select ws-fixed')}>
+            <small>Workspace</small>
+            <b>
+              <HfIcon name="key" size="sm" />
+              <span>{workspace}</span>
+            </b>
+          </div>
+        )}
         <div className={hf('menu-wrap')}>
           <button className={hf('profile')} type="button" aria-haspopup="true">
             <span className={hf('avatar')}>
@@ -143,7 +158,7 @@ function TopBar() {
             </span>
             <span className={hf('who')}>
               <b data-testid="layout-user">{name}</b>
-              <small>{user?.team ? `${user.team} · ` : ''}Administrator</small>
+              <small>{user?.team ? `${user.team} · ` : ''}{workspace}</small>
             </span>
             <HfIcon name="chevD" size="sm" />
           </button>

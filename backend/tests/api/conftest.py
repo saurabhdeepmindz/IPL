@@ -124,6 +124,7 @@ def made(db):
     yield Maker()
 
     for user_id in users:
+        db.run("DELETE FROM user_workspaces WHERE user_id = CAST(:u AS uuid)", u=user_id)
         db.run("DELETE FROM user_company_roles WHERE user_id = CAST(:u AS uuid)", u=user_id)
         db.run("DELETE FROM users WHERE id = CAST(:u AS uuid)", u=user_id)
     for role_id in roles:
@@ -170,6 +171,7 @@ def local_user(db):
 
     for user_id, code in made_ids:
         db.run("DELETE FROM audit_log WHERE entity_key = :c OR entity_key = :u", c=code, u=user_id)
+        db.run("DELETE FROM user_workspaces WHERE user_id = CAST(:u AS uuid)", u=user_id)
         db.run("DELETE FROM password_reset_tokens WHERE user_id = CAST(:u AS uuid)", u=user_id)
         db.run("DELETE FROM password_history WHERE user_id = CAST(:u AS uuid)", u=user_id)
         db.run("DELETE FROM one_time_passwords WHERE user_id = CAST(:u AS uuid)", u=user_id)

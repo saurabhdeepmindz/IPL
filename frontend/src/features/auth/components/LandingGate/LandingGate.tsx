@@ -74,6 +74,11 @@ export function LandingGate() {
   }, [route, paused, router]);
   const ready = route && (profile || isError);
   const company = profile?.companies.find((c) => c.code === user?.companyCode);
+  // EPIC-LGN-05: with several workspaces the page also lists the others and says why this one opens
+  const workspaces = company?.workspaces ?? [];
+  const others = workspaces.filter((w) => w.route !== route);
+  const several = workspaces.length > 1;
+  const wasLast = !!company?.lastWorkspace && company.lastWorkspace === landing?.role;
   return (
     <AuthShell helpEmail={config?.helpdesk.email ?? 'it.helpdesk@ipl.example'} wide>
       {ready ? (
@@ -101,7 +106,28 @@ export function LandingGate() {
                   </span>
                 </>
               ) : null}
+              {several ? (
+                <>
+                  <br />
+                  <small className={hf('muted')} style={{ fontSize: 'smaller' }} data-testid="opening-note">
+                    {wasLast ? 'Last workspace you used.' : 'First sign-in: first of your workspaces. Next time AMS opens the last one you used.'}
+                  </small>
+                </>
+              ) : null}
             </dd>
+            {several ? (
+              <>
+                <dt>Other workspaces</dt>
+                <dd data-testid="opening-other">
+                  {others.map((w) => (
+                    <div key={w.code}>
+                      {w.name} → {dashboardName(w.route)}
+                    </div>
+                  ))}
+                  <small className={hf('muted')} style={{ fontSize: 'smaller' }}>Switch from the header (workspace switcher), no need to sign out.</small>
+                </dd>
+              </>
+            ) : null}
           </dl>
           <div style={{ display: 'grid', gap: 'var(--spacing-md)' }}>
             <button className={hf('btn btn-primary')} id="goNow" type="button" data-testid="opening-go" onClick={() => router.replace(route)}>

@@ -26,8 +26,8 @@ import { MeProfileTransformer } from './me-profile.transformer';
 const input: ProfileInput = {
   user: { employeeCode: '10002', fullName: 'A. Kumar', department: 'Information Technology', designation: 'Senior Manager' },
   companies: [
-    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' } },
-    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'], landing: { role: 'AUDITOR', route: '/landing/reports' } },
+    { code: 'IPL', name: 'Indian Potash Limited', roles: ['Initiator', 'Processor'], landing: { role: 'PROCESSOR', route: '/landing/inbox' }, workspaces: [{ code: 'INITIATOR', name: 'Initiator', route: '/landing/initiator' }, { code: 'PROCESSOR', name: 'Processor', route: '/landing/inbox' }], lastWorkspace: 'PROCESSOR' },
+    { code: 'IPLFB', name: 'IPL second company', roles: ['Auditor'], landing: { role: 'AUDITOR', route: '/landing/reports' }, workspaces: [{ code: 'AUDITOR', name: 'Auditor', route: '/landing/reports' }], lastWorkspace: null },
   ],
   years: [
     { label: '2026-27', current: true },
