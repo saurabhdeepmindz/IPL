@@ -1,0 +1,20 @@
+rules:
+  - id: ams-no-unsafe-restore
+    message: No code or object type may come from input (SC-A08-06, AC-SEC-PLT-54). Do not use eval, a dynamic function, an object-restoring library or the vm module on data.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "*.spec.ts"
+        - "*.e2e-spec.ts"
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: require('node-serialize')
+      - pattern: import $X from 'node-serialize'
+      - pattern: require('vm')
+      - pattern: import $X from 'vm'
+      - pattern: import $X from 'node:vm'
+    metadata:
+      control: SC-A08-06
+      criterion: AC-SEC-PLT-54

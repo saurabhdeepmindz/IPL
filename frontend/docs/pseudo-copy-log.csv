@@ -250,3 +250,4 @@ date,story,file,lld_version,result
 2026-11-27,US-LGN03-006,tests/e2e/remember-choices.spec.ts,v0.3,copied
 2026-11-27,US-LGN03-006,tests/unit/features/auth/rememberChoices.test.ts,v0.3,copied
 2026-11-27,US-LGN03-007,tests/e2e/workflows/wf-uf-03.spec.ts,v0.3,copied
+2026-11-29,US-SEC01-016,tests/e2e/security/integrity-attributes.spec.ts,v0.5,copied

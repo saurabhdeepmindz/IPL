@@ -34,6 +34,7 @@ import { SessionService } from './session.service';
 import { SignInAuditWriter } from './sign-in-audit.writer';
 import { SsoSignInService } from './sso-sign-in.service';
 import { SsoStateStore } from './sso-state.store';
+import { CommonPasswordCheck } from './common-password.check';
 import { PasswordPolicyService } from './password-policy.service';
 import { PasswordResetRequestService } from './password-reset-request.service';
 import { PasswordResetService } from './password-reset.service';
@@ -61,6 +62,7 @@ import { TokenService } from './token.service';
     SsoSignInService,
     { provide: PasswordHistoryRepository, useClass: PasswordHistoryDatabaseRepository },
     { provide: PasswordResetTokenRepository, useClass: PasswordResetTokenDatabaseRepository },
+    CommonPasswordCheck,
     PasswordPolicyService,
     PasswordResetRequestService,
     PasswordResetService,

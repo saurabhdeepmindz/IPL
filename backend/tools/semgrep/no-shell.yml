@@ -1,0 +1,19 @@
+rules:
+  - id: ams-no-os-command-from-input
+    message: No operating-system command or shell in application code (SC-A03-07, AC-SEC-PLT-44). Where a command is unavoidable, add an exception with a reason, fixed arguments and no shell.
+    severity: ERROR
+    languages: [typescript, javascript]
+    paths:
+      exclude:
+        - "*.spec.ts"
+        - "*.e2e-spec.ts"
+    pattern-either:
+      - pattern: import $X from 'child_process'
+      - pattern: import $X from 'node:child_process'
+      - pattern: import {...} from 'child_process'
+      - pattern: import {...} from 'node:child_process'
+      - pattern: require('child_process')
+      - pattern: require('node:child_process')
+    metadata:
+      control: SC-A03-07
+      criterion: AC-SEC-PLT-44

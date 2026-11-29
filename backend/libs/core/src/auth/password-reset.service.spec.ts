@@ -34,7 +34,7 @@ function build() {
   const writes = new FakePasswordWrites();
   const ended: string[] = [];
   const settings = new SettingsService(new ConfigService({}));
-  const policy = new PasswordPolicyService(history, new FakeHasher() as never, settings);
+  const policy = new PasswordPolicyService(history, new FakeHasher() as never, settings, { isCommon: () => false } as never);
   const sessions = { endAll: async (u: string) => void ended.push(u) };
   const svc = new PasswordResetService(tokens, policy, new FakeHasher() as never, writes as never, sessions as never, new FakeAudit() as never, settings);
   return { svc, tokens, history, writes, ended };

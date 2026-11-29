@@ -18,3 +18,4 @@ export * from './mail-transport';
 export * from './mailman.service';
 export * from './module';
 export * from './repositories/mail-log/contract';
+export * from './mail-header.cleaner';

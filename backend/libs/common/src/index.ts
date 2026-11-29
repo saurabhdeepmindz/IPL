@@ -23,3 +23,4 @@ export * from './utils/indian-date';
 export * from './errors/session-ended.exception';
 export * from './pagination/list-query';
 export * from './logging/masking.helper';
+export * from './logging/log-value.encoder';

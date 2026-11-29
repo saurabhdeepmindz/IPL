@@ -14,5 +14,5 @@
     "errors": ".exception.ts"
   },
   "ignoreFiles": [".gitignore", "../.gitignore"],
-  "g4": ["node_modules", "dist", ".env", "rbac-out", "__pycache__", ".pytest_cache", "storage"]
+  "g4": ["node_modules", "dist", ".env", "rbac-out", "__pycache__", ".pytest_cache", "storage", "component-lists"]
 }

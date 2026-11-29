@@ -35,6 +35,10 @@ export const SETTING_DEFAULTS = {
   'password.resetLimitPerCode': '3',
   'password.resetLimitPerAddress': '10',
   'password.resetWindowSeconds': '900',
+  // SC-A07-07 (decision L-16, B-14): true, false or auto; auto = on in development and test, off in production until IPL confirms
+  'password.denyCommon': 'auto',
+  // SC-A09-04 (decision L-19): days that the application logs are kept in the central log store; the audit log stays in the database
+  'logs.retentionDays': '365',
   // B-08 (security numbers): every value is a setting (environment SETTING_<NAME>, or the Admin settings screen later). The defaults are Deepmindz's best judgement and common practice; Saurabh changes them.
   'limit.search.perUser': '120',
   'limit.search.windowSeconds': '60',

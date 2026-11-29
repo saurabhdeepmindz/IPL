@@ -1,0 +1,10 @@
+rules:
+  - id: ams-weak-random-in-security-code
+    message: Math.random() is not a secure random source. Use crypto.randomBytes or crypto.randomUUID for tokens, sessions, reset links and one-time values (SC-A02-07, AC-SEC-PLT-42).
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern: Math.random()
+    metadata:
+      control: SC-A02-07
+      criterion: AC-SEC-PLT-42
+      note: Run against libs/core/src/auth and libs/security; a test file may use it for test data only.

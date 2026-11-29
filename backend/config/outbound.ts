@@ -50,3 +50,52 @@ export function loadOutboundTargets(env: Record<string, string | undefined> = pr
   }
   return out;
 }
+
+/** The limits of outside calls (decision L-17: Deepmindz set the defaults, Saurabh changes them; all are settings). */
+export interface OutboundLimits {
+  retries: number;
+  retryWaitMs: number;
+  retryFactor: number;
+  breakerFailures: number;
+  breakerWindowSeconds: number;
+  breakerOpenSeconds: number;
+  maxCalls: number;
+}
+
+/** 3 retries with waits of 0.5, 1 and 2 seconds; the breaker opens after 5 failures in 30 seconds for 60 seconds; 10 calls at once per target. */
+export const DEFAULT_OUTBOUND_LIMITS: OutboundLimits = { retries: 3, retryWaitMs: 500, retryFactor: 2, breakerFailures: 5, breakerWindowSeconds: 30, breakerOpenSeconds: 60, maxCalls: 10 };
+
+/** The environment names of the limits (OUTBOUND_RETRIES and so on). */
+const LIMIT_ENV: Record<keyof OutboundLimits, string> = {
+  retries: 'OUTBOUND_RETRIES',
+  retryWaitMs: 'OUTBOUND_RETRY_WAIT_MS',
+  retryFactor: 'OUTBOUND_RETRY_FACTOR',
+  breakerFailures: 'OUTBOUND_BREAKER_FAILURES',
+  breakerWindowSeconds: 'OUTBOUND_BREAKER_WINDOW_SECONDS',
+  breakerOpenSeconds: 'OUTBOUND_BREAKER_OPEN_SECONDS',
+  maxCalls: 'OUTBOUND_MAX_CALLS',
+};
+
+/**
+ * loadOutboundLimits.
+ *
+ * In plain words: the limits of outside calls from the environment; a value that is not a whole number of zero or more falls back to the default.
+ *
+ * @epic      EPIC-SEC-01
+ * @story     US-SEC01-013
+ * @subtask   ST-SEC01-013-BE-03
+ * @ac        AC-US-SEC01-013-03
+ * @status    built
+ *
+ * @param env The environment
+ * @returns The limits
+ */
+export function loadOutboundLimits(env: Record<string, string | undefined> = process.env): OutboundLimits {
+  const out = { ...DEFAULT_OUTBOUND_LIMITS };
+  for (const key of Object.keys(LIMIT_ENV) as Array<keyof OutboundLimits>) {
+    const raw = env[LIMIT_ENV[key]];
+    const n = Number(raw);
+    if (raw !== undefined && raw !== '' && Number.isInteger(n) && n >= 0) out[key] = n;
+  }
+  return out;
+}

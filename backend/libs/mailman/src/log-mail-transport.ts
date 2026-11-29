@@ -19,6 +19,7 @@
  */
 
 import { Injectable, Logger } from '@nestjs/common';
+import { LogValueEncoder } from '@libs/common';
 import { MailTransport } from './mail-transport';
 import { PreparedMail } from './mail.types';
 import { SmtpMailTransport } from './smtp-mail-transport';
@@ -45,7 +46,7 @@ export class LogMailTransport extends MailTransport {
 
   async send(message: PreparedMail): Promise<void> {
     const link = /https?:\/\/\S+/.exec(message.text)?.[0];
-    this.logger.log(`MAIL to ${message.to}: ${message.subject}` + (link ? ` | link ${link}` : ''));
+    this.logger.log(LogValueEncoder.encode(`MAIL to ${message.to}: ${message.subject}` + (link ? ` | link ${link}` : '')) as string);
     if (!this.trap) return;
     try {
       await this.trap.send(message);

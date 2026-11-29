@@ -40,7 +40,7 @@ class FakeHistory extends PasswordHistoryRepository {
 
 function build() {
   const history = new FakeHistory();
-  const policy = new PasswordPolicyService(history, new FakeHasher() as never, new SettingsService(new ConfigService({})));
+  const policy = new PasswordPolicyService(history, new FakeHasher() as never, new SettingsService(new ConfigService({})), { isCommon: (p: string) => p === 'Password1!' } as never);
   return { history, policy };
 }
 
@@ -62,5 +62,24 @@ describe('System checks the password policy and keeps the last three passwords (
     await expect(policy.check('u1', 'Dddddd4$')).rejects.toBeInstanceOf(PasswordReusedException);
     await expect(policy.check('u1', 'Bbbbbb2@')).rejects.toMatchObject({ code: 'PASSWORD_REUSED' });
     await expect(policy.check('u1', 'Aaaaaa1!')).resolves.toBeUndefined();
+  });
+});
+
+/**
+ * @owasp A07 AC-SEC-PLT-52  (SC-A07-07)
+ * Supporting unit test of TC-SEC01-014-S04.
+ */
+describe('PasswordPolicyService: the common-password rule', () => {
+  const policy = new PasswordPolicyService(
+    { lastHashes: async () => [] } as never,
+    {} as never,
+    new SettingsService(new ConfigService({})),
+    { isCommon: (p: string) => p === 'Password1!' } as never,
+  );
+
+  it('lists COMMON for a listed password that meets every other rule, and check() refuses it naming the field', async () => {
+    expect(policy.unmetRules('Password1!')).toEqual(['COMMON']);
+    await expect(policy.check('u-1', 'Password1!')).rejects.toMatchObject({ unmet: ['COMMON'] });
+    expect(policy.unmetRules('Zq7!vLm#9xTk')).toEqual([]);
   });
 });

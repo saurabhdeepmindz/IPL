@@ -20,6 +20,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { QueueService } from '@libs/queues';
+import { MailHeaderCleaner } from './mail-header.cleaner';
 import { MailTransport } from './mail-transport';
 import { MESSAGE_NAMES, MailJob, MailTemplates } from './mail.types';
 import { MailLogRepository } from './repositories/mail-log/contract';
@@ -99,10 +100,14 @@ export class Mailman {
    * @throws The transport error, after the FAILED record
    */
   async sendNow(job: MailJob, attempt: number): Promise<void> {
+    // a job is plain data read from the queue: its message name must be a known name with its own template (never `constructor` or `__proto__`) and its recipient a plain address (SC-A08-06)
+    const known = (MESSAGE_NAMES as readonly string[]).includes(job.messageName) && Object.prototype.hasOwnProperty.call(this.templates, job.messageName);
+    if (!known) throw new Error('No template for ' + String(job.messageName));
+    if (typeof job.to !== 'string' || !ADDRESS.test(MailHeaderCleaner.clean(job.to))) throw new Error('The recipient address is not valid');
     const template = this.templates[job.messageName];
-    if (!template) throw new Error('No template for ' + job.messageName);
     try {
-      await this.transport.send({ to: job.to, ...template(job.data) });
+      const composed = template(job.data);
+      await this.transport.send({ ...composed, to: MailHeaderCleaner.recipient(job.to), subject: MailHeaderCleaner.clean(composed.subject) });
     } catch (error) {
       await this.log.add({ messageName: job.messageName, recipient: job.to, result: 'FAILED', attempts: attempt });
       throw error;

@@ -34,7 +34,7 @@ function build(user = makeCredentials({ passwordHash: 'H:Temp#1234', mustChangeP
   const writes = new FakePasswordWrites();
   const sessions = { create: async () => ({ accessToken: 'new', refreshToken: 'r', refreshSeconds: 1, expiresIn: 900 }), end: async () => undefined };
   const settings = new SettingsService(new ConfigService({}));
-  const policy = new PasswordPolicyService(history, new FakeHasher() as never, settings);
+  const policy = new PasswordPolicyService(history, new FakeHasher() as never, settings, { isCommon: () => false } as never);
   const sign = { record: async () => 'BAD-0001-AAAA' };
   const svc = new TemporaryPasswordChangeService(store as never, writes as never, writes as never, new FakeHasher() as never, policy, new AccountLockPolicy(), sessions as never, sign as never);
   return { svc, writes, history, store };

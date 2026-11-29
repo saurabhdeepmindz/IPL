@@ -22,6 +22,7 @@ import { Injectable } from '@nestjs/common';
 import { SettingsService } from '@libs/settings';
 import { PasswordHasher } from '@libs/users';
 import { PasswordPolicyException, PasswordReusedException } from './errors';
+import { CommonPasswordCheck } from './common-password.check';
 import { PasswordHistoryRepository } from './repositories/password-history/contract';
 
 /** The hash method of every new hash (PasswordHasher uses bcrypt). */
@@ -45,6 +46,7 @@ export class PasswordPolicyService {
     private readonly history: PasswordHistoryRepository,
     private readonly hasher: PasswordHasher,
     private readonly settings: SettingsService,
+    private readonly common: CommonPasswordCheck,
   ) {}
 
   /**
@@ -60,7 +62,7 @@ export class PasswordPolicyService {
  * @lld       LLD-EPIC-LGN-02 v0.5 §6.0
  * @status    built
    *
-   * @returns Rule codes: MIN_LENGTH, UPPER, LOWER, NUMBER, SYMBOL
+   * @returns Rule codes: MIN_LENGTH, UPPER, LOWER, NUMBER, SYMBOL, COMMON (SC-A07-07, a setting)
    */
   unmetRules(candidate: string): string[] {
     const unmet: string[] = [];
@@ -69,6 +71,7 @@ export class PasswordPolicyService {
     if (!/[a-z]/.test(candidate)) unmet.push('LOWER');
     if (!/[0-9]/.test(candidate)) unmet.push('NUMBER');
     if (!/[^A-Za-z0-9]/.test(candidate)) unmet.push('SYMBOL');
+    if (this.common.isCommon(candidate)) unmet.push('COMMON');
     return unmet;
   }
 

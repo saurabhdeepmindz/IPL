@@ -18,6 +18,7 @@
  */
 
 import { loadOutboundTargets } from '@config/outbound';
+import { DEFAULT_OUTBOUND_LIMITS } from '@config/outbound';
 import { OutboundCallClient } from './outbound-call.client';
 
 const targets = { SAP: { baseUrl: 'https://sap.internal.example', timeoutMs: 50 } };
@@ -39,8 +40,9 @@ describe('OutboundCallClient is the only way out (US-SEC01-008)', () => {
 
   /** @tc TC-SEC01-008-J02 @story US-SEC01-008 @ac AC-SEC-PLT-40 @subtask ST-SEC01-008-BE-03 In plain words: a target that does not answer in time and a target that answers with an error both give 502 UPSTREAM_FAILED with a reference; the answer holds no address and no library text. */
   it('TC-SEC01-008-J02 a slow target and a failing target give the standard error with a reference and no detail', async () => {
-    const slow = new OutboundCallClient(targets, (_u, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('The operation was aborted due to timeout sap.internal.example')))));
-    const failing = new OutboundCallClient(targets, async () => ({ ok: false, status: 503, json: async () => ({}) }));
+    const noRetry = { limits: { ...DEFAULT_OUTBOUND_LIMITS, retries: 0 } }; // the retries are tested in retry-breaker.spec.ts; here one try shows the standard error
+    const slow = new OutboundCallClient(targets, (_u, init) => new Promise((_resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('The operation was aborted due to timeout sap.internal.example')))), noRetry);
+    const failing = new OutboundCallClient(targets, async () => ({ ok: false, status: 503, json: async () => ({}) }), noRetry);
     for (const client of [slow, failing]) {
       const e = (await client.send('SAP', { path: '/vendors' }).catch((x: unknown) => x)) as { status: number; code: string; getResponse: () => unknown };
       expect(e).toMatchObject({ status: 502, code: 'UPSTREAM_FAILED' });

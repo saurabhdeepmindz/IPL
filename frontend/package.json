@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . && node scripts/check-headers.mjs && node scripts/check-structure.mjs .",
+    "lint": "eslint . && node scripts/check-headers.mjs && node scripts/check-structure.mjs . && node scripts/check-outside-files.mjs",
     "lint:structure": "node scripts/check-structure.mjs .",
     "lint:fix": "eslint . --fix",
     "typecheck": "next typegen && tsc --noEmit",

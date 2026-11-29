@@ -27,6 +27,7 @@ export const RULE_TEXT: Record<string, string> = {
   LOWER: 'Add a lower-case letter',
   NUMBER: 'Add a number',
   SYMBOL: 'Add a symbol',
+  COMMON: 'Choose a less common password',
 };
 
 /** 422 PASSWORD_POLICY: the password breaks one or more rules; `unmet` lists every rule code that is not met. */

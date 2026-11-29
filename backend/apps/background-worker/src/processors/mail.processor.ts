@@ -23,6 +23,7 @@ import { ConfigService } from '@nestjs/config';
 import { Job, Worker } from 'bullmq';
 import cacheConfig from '@config/cache';
 import mailConfig from '@config/mail';
+import { LogValueEncoder } from '@libs/common';
 import { MAIL_QUEUE, MAIL_TEMPLATES, MailJob, MailTemplates, Mailman } from '@libs/mailman';
 
 /**
@@ -72,7 +73,7 @@ export class MailProcessor {
     try {
       await this.mailman.sendNow(job.data, attempt);
     } catch (error) {
-      if (attempt >= (job.opts.attempts ?? 1)) this.logger.error(`MAIL_FAILED ${job.data.messageName} to ${job.data.to} after ${attempt} tries: ${(error as Error).message}`);
+      if (attempt >= (job.opts.attempts ?? 1)) this.logger.error(LogValueEncoder.encode(`MAIL_FAILED ${job.data.messageName} to ${job.data.to} after ${attempt} tries: ${(error as Error).message}`) as string);
       throw error;
     }
   }
