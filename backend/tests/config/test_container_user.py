@@ -11,10 +11,10 @@ Container user test. In plain words: the back-end image does not run as the admi
 
 @story         US-SEC01-017
 @subtask       ST-SEC01-017-IN-01, ST-SEC01-017-IN-07
-@lld           LLD-EPIC-SEC-01 v0.7 §6.20
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.7.md
+@lld           LLD-EPIC-SEC-01 v0.8 §6.20
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/config/test_container_user.py
-@lld-synced    v0.7
+@lld-synced    v0.8
 @status        built
 """
 

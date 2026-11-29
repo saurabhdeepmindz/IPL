@@ -11,10 +11,10 @@
  *
  * @story         US-SEC01-016
  * @subtask       ST-SEC01-016-FE-02
- * @lld           LLD-EPIC-SEC-01 v0.7 §6.19
- * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.7.md
+ * @lld           LLD-EPIC-SEC-01 v0.8 §6.19
+ * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
  * @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/scripts/check-outside-files.mjs
- * @lld-synced    v0.7
+ * @lld-synced    v0.8
  * @status        built
  */
 
@@ -49,7 +49,7 @@ function tsxFiles(dir) {
    *   epics:     EPIC-SEC-01
    *   stories:   US-SEC01-016
    *   workflows: none (platform)
-   *   lld:       LLD-EPIC-SEC-01 v0.7 section 6.19
+   *   lld:       LLD-EPIC-SEC-01 v0.8 section 6.19
  * @owasp A08 AC-SEC-PLT-53  (SC-A08-05)
  */
 export class OutsideFileCheck {
@@ -66,7 +66,7 @@ export class OutsideFileCheck {
    * @story     US-SEC01-016
    * @subtask   ST-SEC01-016-FE-02
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.7 §6.19
+   * @lld       LLD-EPIC-SEC-01 v0.8 §6.19
    * @ac        AC-US-SEC01-016-01
    * @owasp A08 AC-SEC-PLT-53  (SC-A08-05)
    * @status    built

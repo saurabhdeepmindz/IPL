@@ -11,10 +11,10 @@ Retry and breaker tests. In plain words: a failing outside system is retried a f
 
 @story         US-SEC01-013
 @subtask       ST-SEC01-013-BE-04, ST-SEC01-013-BE-05
-@lld           LLD-EPIC-SEC-01 v0.7 §6.16
-@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.7.md
+@lld           LLD-EPIC-SEC-01 v0.8 §6.16
+@lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
 @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/tests/api/test_security_outbound_limits.py
-@lld-synced    v0.7
+@lld-synced    v0.8
 @status        built
 """
 

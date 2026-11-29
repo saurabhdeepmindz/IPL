@@ -11,10 +11,10 @@
  *
  * @story         US-SEC01-015
  * @subtask       ST-SEC01-015-BE-02
- * @lld           LLD-EPIC-SEC-01 v0.7 §6.18
- * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.7.md
+ * @lld           LLD-EPIC-SEC-01 v0.8 §6.18
+ * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
  * @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/mailman/src/mail-header.cleaner.ts
- * @lld-synced    v0.7
+ * @lld-synced    v0.8
  * @status        built
  */
 
@@ -30,7 +30,7 @@ const BREAKS = /[\r\n\u2028\u2029\u0085]/g;
    *   epics:     EPIC-SEC-01
    *   stories:   US-SEC01-015
    *   workflows: none (platform)
-   *   lld:       LLD-EPIC-SEC-01 v0.7 section 6.18
+   *   lld:       LLD-EPIC-SEC-01 v0.8 section 6.18
  * @owasp A03 AC-SEC-PLT-43  (SC-A03-06)
  */
 export class MailHeaderCleaner {
@@ -43,7 +43,7 @@ export class MailHeaderCleaner {
    * @story     US-SEC01-015
    * @subtask   ST-SEC01-015-BE-02
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.7 §6.18
+   * @lld       LLD-EPIC-SEC-01 v0.8 §6.18
    * @ac        AC-US-SEC01-015-01
    * @owasp A03 AC-SEC-PLT-43  (SC-A03-06)
    * @status    built
@@ -63,7 +63,7 @@ export class MailHeaderCleaner {
    * @story     US-SEC01-015
    * @subtask   ST-SEC01-015-BE-02
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.7 §6.18
+   * @lld       LLD-EPIC-SEC-01 v0.8 §6.18
    * @ac        AC-US-SEC01-015-01
    * @owasp A03 AC-SEC-PLT-43  (SC-A03-06)
    * @status    built
