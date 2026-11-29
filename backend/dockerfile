@@ -4,6 +4,9 @@ FROM node:22-alpine AS build
 ARG APP=ams-apis
 WORKDIR /app
 COPY package*.json ./
+# DEF-SEC-003: the same schema is needed here (the postinstall `prisma generate`), not only in the final stage
+COPY prisma ./prisma
+COPY prisma.config.ts ./
 RUN npm ci
 COPY . .
 RUN npx nest build ${APP}
@@ -14,6 +17,9 @@ ENV APP=${APP}
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./
+# DEF-SEC-003: the postinstall of the package runs `prisma generate`, which needs the schema and the Prisma configuration
+COPY prisma ./prisma
+COPY prisma.config.ts ./
 RUN npm ci --omit=dev
 COPY --chown=node:node --from=build /app/dist ./dist
 # SC-A05-06 (US-SEC01-017): run as the limited user `node` of the base image, never as the administrator user.

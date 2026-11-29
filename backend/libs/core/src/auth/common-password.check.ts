@@ -11,10 +11,10 @@
  *
  * @story         US-SEC01-014
  * @subtask       ST-SEC01-014-BE-04
- * @lld           LLD-EPIC-SEC-01 v0.7 §6.17
- * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.7.md
+ * @lld           LLD-EPIC-SEC-01 v0.8 §6.17
+ * @lld-file      docs/modules/SEC/lld/EPIC-SEC-01/LLD-EPIC-SEC-01-Security-Baseline-v0.8.md
  * @pseudo-source docs/modules/SEC/lld/EPIC-SEC-01/pseudo-code/libs/core/src/auth/common-password.check.ts
- * @lld-synced    v0.7
+ * @lld-synced    v0.8
  * @status        built
  */
 
@@ -35,7 +35,7 @@ const OPEN_ENVIRONMENTS = ['dev', 'test'];
    *   epics:     EPIC-SEC-01
    *   stories:   US-SEC01-014
    *   workflows: none (platform)
-   *   lld:       LLD-EPIC-SEC-01 v0.7 section 6.17
+   *   lld:       LLD-EPIC-SEC-01 v0.8 section 6.17
  * @owasp A07 AC-SEC-PLT-52  (SC-A07-07)
  */
 @Injectable()
@@ -54,7 +54,7 @@ export class CommonPasswordCheck {
    * @story     US-SEC01-014
    * @subtask   ST-SEC01-014-BE-04
    * @workflow  none (platform)
-   * @lld       LLD-EPIC-SEC-01 v0.7 §6.17
+   * @lld       LLD-EPIC-SEC-01 v0.8 §6.17
    * @ac        AC-US-SEC01-014-04
    * @owasp A07 AC-SEC-PLT-52  (SC-A07-07)
    * @status    built
