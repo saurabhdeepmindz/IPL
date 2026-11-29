@@ -18,6 +18,8 @@
  * @status         built
  */
 
+import { ConfigModule } from '@nestjs/config';
+import { configurations } from '@config';
 import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
@@ -33,7 +35,7 @@ describe('UserRepository (supporting tests, ST-ADM01-011-BE-04)', () => {
   const code = (n: number) => `${stamp.slice(0, 3)}V${n}`;
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserRepository);
@@ -94,7 +96,7 @@ describe('ST-ADM01-001-BE-03 UserRepository: list, counts, lookups and adminCoun
     prisma.raw.userCompanyRole.create({ data: { userId, roleId, companyCode, validFrom: new Date('2026-01-01'), validTo, assignedBy: '10001' } });
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserRepository);

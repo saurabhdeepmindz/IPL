@@ -25,11 +25,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { clearAccessToken, clearSessionMarker } from '@/lib/token';
 import { useSessionStore } from '@/store/session.store';
+import { signOutOnServer } from '../services/session-api.service';
+import { announce } from '../utils/sessionBroadcast';
 
 /**
  * useSignOut.
  *
- * In plain words: returns the function that signs the user out in this browser.
+ * In plain words: returns the function that signs the user out: the server ends the session, the browser forgets it, the other tabs follow, and the "signed out" page opens.
  *
  * @epic      EPIC-LGN-03
  * @story     US-LGN03-004
@@ -46,10 +48,13 @@ export function useSignOut(): () => void {
   const router = useRouter();
   const queryClient = useQueryClient();
   return () => {
+    // the server ends the session (the token is read at once, so it may be cleared next); a failed call still signs out in this browser
+    void signOutOnServer().catch(() => undefined);
     clearAccessToken();
     clearSessionMarker();
     useSessionStore.getState().signOut();
     queryClient.clear();
-    router.push('/login?reason=signedout');
+    announce('signed-out');
+    router.push('/signed-out');
   };
 }

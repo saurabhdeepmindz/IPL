@@ -60,7 +60,7 @@ describe('User changes a temporary password at first sign-in (US-LGN02-008)', ()
     expect(screen.getByTestId('choose-page')).toHaveTextContent('Choose your own password');
     expect(screen.getByTestId('choose-chip')).toHaveTextContent('20488');
     await user.click(screen.getByTestId('choose-sign-out'));
-    expect(push).toHaveBeenCalledWith('/login?reason=signedout');
+    expect(push).toHaveBeenCalledWith('/signed-out');
     expect(getAccessToken()).toBeNull();
     expect(useSessionStore.getState().status).toBe('signedOut');
   });

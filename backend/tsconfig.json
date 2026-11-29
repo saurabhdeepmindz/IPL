@@ -64,6 +64,9 @@
       "@libs/security": [
         "libs/security/src"
       ],
+      "@libs/session": [
+        "libs/session/src"
+      ],
       "@libs/integrations": [
         "libs/integrations/src"
       ],

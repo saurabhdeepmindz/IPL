@@ -21,7 +21,7 @@
 
 import { JwtService } from '@nestjs/jwt';
 import { SessionEndedException } from './errors';
-import { FakeRedis, fakeAuditService } from './auth.fakes';
+import { FakeRedis, fakeAuditService, sessionHelpers } from './auth.fakes';
 import { SessionContextService } from './session-context.service';
 import { SessionService } from './session.service';
 import { SignInAuditWriter } from './sign-in-audit.writer';
@@ -31,7 +31,7 @@ function build() {
   const redis = new FakeRedis();
   const jwt = new JwtService({ secret: 'test-secret' });
   const tokens = new TokenService(jwt);
-  const sessions = new SessionService(redis as never, tokens, new SignInAuditWriter(fakeAuditService() as never));
+  const sessions = new SessionService(redis as never, tokens, new SignInAuditWriter(fakeAuditService() as never), sessionHelpers(redis, fakeAuditService()).idle, sessionHelpers(redis, fakeAuditService()).ender);
   const context = new SessionContextService(redis as never, tokens);
   return { redis, jwt, sessions, context };
 }

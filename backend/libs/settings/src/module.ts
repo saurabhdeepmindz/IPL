@@ -19,6 +19,7 @@
  */
 
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { SettingsService } from './settings.service';
 
 /**
@@ -32,6 +33,6 @@ import { SettingsService } from './settings.service';
    *   workflows: UF-01
    *   lld:       LLD-EPIC-LGN-01 v0.5 section 6.0
  */
-@Module({ providers: [SettingsService], exports: [SettingsService] })
+@Module({ imports: [ConfigModule], providers: [SettingsService], exports: [SettingsService] })
 export class SettingsModule {
 }

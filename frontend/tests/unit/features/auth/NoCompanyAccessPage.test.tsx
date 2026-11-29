@@ -114,7 +114,7 @@ describe('User without a company sees the no-access page (US-LGN03-004)', () => 
     expect(document.cookie).not.toContain('ams_session');
     expect(qc.getQueryData(['me'])).toBeUndefined();
     expect(useSessionStore.getState().status).toBe('signedOut');
-    expect(push).toHaveBeenCalledWith('/login?reason=signedout');
+    expect(push).toHaveBeenCalledWith('/signed-out');
   });
 
   /** @story US-LGN03-004 @ac AC-US-LGN03-004-01 @subtask ST-LGN03-004-FE-01 In plain words: supporting test. A user who has got access in the meantime is sent on to the company page. */

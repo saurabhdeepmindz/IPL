@@ -119,7 +119,8 @@ function Sidebar({ path }: { path: string }) {
 /** The top bar of the design: notifications, company, financial year, workspace and the user. */
 function TopBar() {
   const user = useSessionStore((s) => s.user);
-  const { companySwitcher, workspaceSwitcher } = useShellSlots();
+  const { companySwitcher, workspaceSwitcher, onSignOut } = useShellSlots();
+  const [menuOpen, setMenuOpen] = useState(false);
   const name = user?.name ?? user?.employeeCode ?? '-';
   const workspace = user?.workspace ? roleLabel(user.workspace) : 'Administrator';
   return (
@@ -151,7 +152,7 @@ function TopBar() {
           </div>
         )}
         <div className={hf('menu-wrap')}>
-          <button className={hf('profile')} type="button" aria-haspopup="true">
+          <button className={hf('profile')} type="button" aria-haspopup="true" aria-expanded={menuOpen} data-testid="layout-profile" onClick={() => setMenuOpen(!menuOpen)}>
             <span className={hf('avatar')}>
               {initials(name)}
               <span className={hf('dot')} />
@@ -162,6 +163,14 @@ function TopBar() {
             </span>
             <HfIcon name="chevD" size="sm" />
           </button>
+          {menuOpen && onSignOut ? (
+            <div className={hf('menu open')} role="menu" data-testid="profile-menu">
+              <button type="button" role="menuitem" data-testid="layout-sign-out" onClick={onSignOut}>
+                <HfIcon name="logout" size="sm" />
+                Sign out
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </header>

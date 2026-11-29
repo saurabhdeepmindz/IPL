@@ -47,6 +47,9 @@ test.describe('User without a company sees the no-access page (US-LGN03-004)', (
     expect(copied).toContain(`reference ${reference}`);
 
     await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.waitForURL('**/signed-out');
+    await expect(tid(page, 'signed-out')).toContainText('You have signed out');
+    await tid(page, 'signed-out-sign-in').click();
     await page.waitForURL('**/login**');
     await expect(tid(page, 'employee-code')).toBeVisible();
 

@@ -18,6 +18,8 @@
  * @status         built
  */
 
+import { ConfigModule } from '@nestjs/config';
+import { configurations } from '@config';
 import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
@@ -31,7 +33,7 @@ describe('UserFormRepository.findFormData (supporting test, ST-ADM01-004-BE-01)'
   const made = { users: [] as string[], roles: [] as string[], dept: '', desig: '' };
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserFormRepository);

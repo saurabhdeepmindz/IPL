@@ -69,4 +69,25 @@ describe('AdminShell (supporting tests)', () => {
     expect(screen.getByText('Create role')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('main')).toHaveTextContent('content');
   });
+
+  /**
+   * @story     US-LGN04-006
+   * @ac        AC-US-LGN04-006-02
+   * @subtask   ST-LGN04-006-FE-02
+   * In plain words: the profile menu holds Sign out (EPIC-LGN-04); it shows only when the layout hands the shell the function, and choosing it calls the function.
+   */
+  it('has a Sign out item in the profile menu', async () => {
+    const out = vi.fn();
+    rtlRender(
+      <QueryClientProvider client={new QueryClient()}>
+        <ShellSlotsProvider onSignOut={out}>
+          <AdminShell breadcrumbs={crumbs}><p>content</p></AdminShell>
+        </ShellSlotsProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByTestId('layout-sign-out')).not.toBeInTheDocument();
+    screen.getByTestId('layout-profile').click();
+    (await screen.findByTestId('layout-sign-out')).click();
+    expect(out).toHaveBeenCalledTimes(1);
+  });
 });

@@ -24,7 +24,7 @@ import { LocalSignInService } from './local-sign-in.service';
 import { SessionService } from './session.service';
 import { TokenService } from './token.service';
 import { AccountInactiveException, AccountLockedException, InvalidCredentialsException, RateLimitedException } from './errors';
-import { FakeHasher, FakeRedis, FakeUserStore, fakeAuditService, makeCredentials } from './auth.fakes';
+import { FakeHasher, FakeRedis, FakeUserStore, fakeAuditService, makeCredentials, sessionHelpers } from './auth.fakes';
 import { JwtService } from '@nestjs/jwt';
 import { RateLimiterService } from '@libs/security';
 import { SettingsService } from '@libs/settings';
@@ -35,7 +35,7 @@ function build(user = makeCredentials(), limit?: { hit: jest.Mock }) {
   const audit = fakeAuditService();
   const writer = new SignInAuditWriter(audit as never);
   const tokens = new TokenService(new JwtService({ secret: 'test-secret' }));
-  const sessions = new SessionService(redis as never, tokens, writer);
+  const sessions = new SessionService(redis as never, tokens, writer, sessionHelpers(redis, fakeAuditService()).idle, sessionHelpers(redis, fakeAuditService()).ender);
   const store = new FakeUserStore(user);
   const rates = (limit ?? new RateLimiterService(redis as never)) as unknown as RateLimiterService;
   const svc = new LocalSignInService(rates, store as never, store as never, new FakeHasher() as never, new AccountLockPolicy(), sessions, writer, new SettingsService(new ConfigService({})));

@@ -27,7 +27,8 @@ import { DelegationPort } from './ports/delegation.port';
 import { DelegationStandIn } from './ports/delegation.stand-in';
 import { MastersPort } from '@libs/organisation';
 import { SessionRevocationPort } from './ports/session-revocation.port';
-import { SessionRevocationStandIn } from './ports/session-revocation.stand-in';
+import { SessionRevocationService } from './ports/session-revocation.service';
+import { SessionLifecycleModule } from '@libs/session';
 import { WorkflowPort } from './ports/workflow.port';
 import { WorkflowStandIn } from './ports/workflow.stand-in';
 import { TemporaryPasswordMailer } from './ports/temporary-password-mailer.port';
@@ -53,7 +54,7 @@ import { UsersQueryService } from './services/users-query.service';
  *   lld:       LLD-EPIC-ADM-01 v0.5 section 6.0
  */
 @Module({
-  imports: [ConfigModule, AuditModule, OrganisationModule, MailmanModule],
+  imports: [ConfigModule, AuditModule, OrganisationModule, MailmanModule, SessionLifecycleModule],
   providers: [
     { provide: UserRepository, useClass: UserDatabaseRepository },
     { provide: UserWriteRepository, useClass: UserWriteDatabaseRepository },
@@ -70,7 +71,7 @@ import { UsersQueryService } from './services/users-query.service';
     { provide: MastersPort, useClass: MastersDatabaseAdapter },
     { provide: WorkflowPort, useClass: WorkflowStandIn },
     { provide: DelegationPort, useClass: DelegationStandIn },
-    { provide: SessionRevocationPort, useClass: SessionRevocationStandIn },
+    { provide: SessionRevocationPort, useClass: SessionRevocationService },
     UserInputValidator,
     UsersCommandService,
   ],

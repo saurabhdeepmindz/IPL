@@ -19,18 +19,39 @@
  */
 
 import { ChangeRecord } from '@libs/audit';
+import { SessionEndService, SessionIdleService } from '@libs/session';
 
 /** An in-memory stand-in for RedisService (same method names). */
 export class FakeRedis {
   readonly store = new Map<string, unknown>();
   readonly counters = new Map<string, number>();
+  /** The second at which each key with a life ends, and the clock (moved by `advance`). */
+  private readonly until = new Map<string, number>();
+  private now = 0;
 
-  async getJson<T>(key: string): Promise<T | null> {
-    return (this.store.get(key) as T) ?? null;
+  /** Moves the clock; keys whose life has passed are gone. */
+  advance(seconds: number): void {
+    this.now += seconds;
   }
 
-  async setJson(key: string, value: unknown): Promise<void> {
+  private alive(key: string): boolean {
+    const end = this.until.get(key);
+    return end === undefined || end > this.now;
+  }
+
+  async getJson<T>(key: string): Promise<T | null> {
+    return this.alive(key) ? ((this.store.get(key) as T) ?? null) : null;
+  }
+
+  async setJson(key: string, value: unknown, ttlSeconds?: number): Promise<void> {
     this.store.set(key, JSON.parse(JSON.stringify(value)));
+    if (ttlSeconds !== undefined) this.until.set(key, this.now + ttlSeconds);
+  }
+
+  async ttl(key: string): Promise<number> {
+    if (!this.store.has(key) || !this.alive(key)) return -2;
+    const end = this.until.get(key);
+    return end === undefined ? -1 : end - this.now;
   }
 
   async takeJson<T>(key: string): Promise<T | null> {
@@ -131,4 +152,11 @@ export class FakeHasher {
   async verify(plain: string, stored: string): Promise<boolean> {
     return stored === 'H:' + plain;
   }
+}
+
+/** The two session helpers (idle clock and end) over the same fakes, for the specs that build a SessionService. */
+export function sessionHelpers(redis: unknown, audit: unknown): { idle: SessionIdleService; ender: SessionEndService } {
+  const ender = new SessionEndService(redis as never, audit as never);
+  const idle = new SessionIdleService(redis as never, { getNumber: (k: string) => (k === 'session.idleSeconds' ? 1800 : 300) } as never, ender);
+  return { idle, ender };
 }

@@ -15,7 +15,7 @@
  */
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApiClient, REFRESH_PATH } from './api-client';
+import { createApiClient, REFRESH_PATH, setSessionEndedHandler } from './api-client';
 import { ApiError } from './errors';
 import { clearAccessToken, getAccessToken, setAccessToken } from './token';
 import { useSessionStore } from '@/store/session.store';
@@ -98,6 +98,24 @@ describe('ST-ADM01-000-FE-02 API client', () => {
     await expect(api.get('/masters')).rejects.toMatchObject({ status: 403 });
     expect(getAccessToken()).toBe('t4');
     expect(useSessionStore.getState().status).toBe('signedIn');
+  });
+
+  /** EPIC-LGN-04: a failed refresh announces the end of the session once for a burst of failing calls, also when the browser had already forgotten the user (a reload cut the first announcement short); the handler decides by the page whether to go anywhere. */
+  it('a failed refresh calls the session-ended handler once per burst, even when the store already says signed out', async () => {
+    const handler = vi.fn();
+    setSessionEndedHandler(handler);
+    const net = fakeNetwork({ '/users': [unauth], [REFRESH_PATH]: [unauth] });
+    const api = createApiClient(net.adapter);
+    useSessionStore.getState().signIn({ userId: 'u', employeeCode: '10001', companyCode: 'IPL' });
+    await expect(api.get('/users')).rejects.toBeInstanceOf(ApiError);
+    expect(handler).toHaveBeenCalledTimes(1);
+    await expect(api.get('/users')).rejects.toBeInstanceOf(ApiError);
+    expect(handler).toHaveBeenCalledTimes(1);
+    // a new page registers its handler: the store says signed out (the earlier end was saved), the next failure is announced again
+    setSessionEndedHandler(handler);
+    await expect(api.get('/users')).rejects.toBeInstanceOf(ApiError);
+    expect(handler).toHaveBeenCalledTimes(2);
+    setSessionEndedHandler(null);
   });
 
   it('a failed refresh signs the user out', async () => {

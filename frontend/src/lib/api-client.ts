@@ -25,6 +25,9 @@ export const REFRESH_PATH = '/auth/refresh';
 type Retryable = InternalAxiosRequestConfig & { _retried?: boolean };
 
 let mustChangeHandler: (() => void) | null = null;
+let sessionEndedHandler: (() => void) | null = null;
+/** True once the handler has been called for the current burst of failing calls (reset when a page registers its handler). */
+let sessionEndAnnounced = false;
 
 /**
  * Registers what happens when an API answers 403 MUST_CHANGE_PASSWORD.
@@ -33,6 +36,16 @@ let mustChangeHandler: (() => void) | null = null;
  */
 export function setMustChangeHandler(handler: (() => void) | null): void {
   mustChangeHandler = handler;
+}
+
+/**
+ * Registers what happens when the session turns out to be over (EPIC-LGN-04).
+ *
+ * In plain words: the app registers a function that opens the "session ended" page; the client calls it once for a burst of failing calls, and the function decides by the page whether to go anywhere.
+ */
+export function setSessionEndedHandler(handler: (() => void) | null): void {
+  sessionEndedHandler = handler;
+  sessionEndAnnounced = false;
 }
 
 /**
@@ -63,6 +76,11 @@ export function createApiClient(adapter?: AxiosAdapter, refreshUrl: string = REF
   const endSession = (): void => {
     clearAccessToken();
     useSessionStore.getState().signOut();
+    // announced once per burst, also when the store already said signed out (a reload can cut the first announcement short); the handler goes nowhere from a public page
+    if (!sessionEndAnnounced) {
+      sessionEndAnnounced = true;
+      sessionEndedHandler?.();
+    }
   };
 
   client.interceptors.request.use((config) => {

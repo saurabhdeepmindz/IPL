@@ -1,7 +1,7 @@
 {
   "layers": [
     ["common"],
-    ["database", "infrastructure", "mailman", "queues", "settings", "audit", "dmz", "integrations"],
+    ["database", "infrastructure", "mailman", "queues", "settings", "audit", "dmz", "integrations", "session"],
     ["organisation", "users", "roles-and-permissions"],
     ["core", "security"]
   ],

@@ -18,6 +18,8 @@
  * @status         built
  */
 
+import { ConfigModule } from '@nestjs/config';
+import { configurations } from '@config';
 import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../module';
@@ -39,7 +41,7 @@ describe('UsersCommandService.bulkCreate on the real database (supporting test, 
   });
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     service = ref.get(UsersCommandService);

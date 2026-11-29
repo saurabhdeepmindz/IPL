@@ -18,9 +18,7 @@
  * @status         built
  */
 import { Suspense, type ReactNode } from 'react';
-import { ShellSlotsProvider } from '@/components/layout/ShellSlots';
-import { CompanySwitcher } from '@/features/auth/components/CompanySwitcher';
-import { WorkspaceSwitcher } from '@/features/auth/components/WorkspaceSwitcher';
+import { AdminSession } from '@/features/auth/components/AdminSession';
 
 /**
  * Admin layout. In plain words: thin; the pages of the (admin) routes show their own shell with their own breadcrumb; the layout hands the shell the company box through a slot, and only holds a Suspense boundary (the shell reads the route and dynamic segments, which Next 16 needs behind one).
@@ -41,8 +39,8 @@ import { WorkspaceSwitcher } from '@/features/auth/components/WorkspaceSwitcher'
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <ShellSlotsProvider companySwitcher={<CompanySwitcher />} workspaceSwitcher={<WorkspaceSwitcher />}>
+    <AdminSession>
       <Suspense fallback={<p role="status">Loading…</p>}>{children}</Suspense>
-    </ShellSlotsProvider>
+    </AdminSession>
   );
 }

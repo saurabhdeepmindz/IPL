@@ -18,6 +18,8 @@
  * @status         built
  */
 
+import { ConfigModule } from '@nestjs/config';
+import { configurations } from '@config';
 import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
@@ -32,7 +34,7 @@ describe('UserWriteRepository (supporting tests, ST-ADM01-007-BE-05)', () => {
   let userId: string;
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserWriteRepository);
@@ -85,7 +87,7 @@ describe('UserWriteRepository create and update (supporting tests, ST-ADM01-003-
   const asg = (roleId: string, companyCode = 'IPL') => ({ companyCode, roleId, validFrom: new Date('2026-01-01'), validTo: null, assignedBy: '10001' });
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserWriteRepository);
@@ -159,7 +161,7 @@ describe('UserWriteRepository setStatus INACTIVE (supporting tests, ST-ADM01-005
   let roleId: string;
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(UserWriteRepository);

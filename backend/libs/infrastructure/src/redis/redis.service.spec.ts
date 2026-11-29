@@ -52,6 +52,14 @@ describe('ST-ADM01-000-BE-05 Redis helpers', () => {
     expect(await redis.getJson('short')).toBeNull();
   });
 
+  it('ttl gives the seconds left of a key and -2 for a missing key', async () => {
+    await redis.setJson('lives', 'v', 30);
+    const left = await redis.ttl('lives');
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThanOrEqual(30);
+    expect(await redis.ttl('no-such-key')).toBe(-2);
+  });
+
   it('deleteByPrefix removes only matching keys', async () => {
     await redis.setJson('perm:user:1', 1, 30);
     await redis.setJson('perm:user:2', 2, 30);

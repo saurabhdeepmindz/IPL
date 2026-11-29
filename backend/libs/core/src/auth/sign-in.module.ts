@@ -22,6 +22,7 @@ import { Module } from '@nestjs/common';
 import { AuditModule } from '@libs/audit';
 import { IdentityModule } from '@libs/integrations';
 import { RateLimitModule } from '@libs/security';
+import { SessionLifecycleModule } from '@libs/session';
 import { SettingsModule } from '@libs/settings';
 import { MailmanModule } from '@libs/mailman';
 import { UsersModule } from '@libs/users';
@@ -49,7 +50,7 @@ import { TokenService } from './token.service';
  * In plain words: gathers the sign-in services (password, single sign-on, session) so the Auth API imports one module.
  */
 @Module({
-  imports: [AuthCoreModule, UsersModule, AuditModule, RedisModule, RateLimitModule, IdentityModule, SettingsModule, MailmanModule],
+  imports: [AuthCoreModule, UsersModule, AuditModule, RedisModule, RateLimitModule, SessionLifecycleModule, IdentityModule, SettingsModule, MailmanModule],
   providers: [
     AccountLockPolicy,
     TokenService,

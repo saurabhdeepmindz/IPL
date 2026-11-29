@@ -30,6 +30,8 @@ async function signedIn(page: Page, context: BrowserContext) {
   await page.route('**/me', (r) =>
     r.fulfill(json({ data: { employeeCode: '10002', name: 'A. Kumar', department: null, designation: null, companies: [{ code: '1000', name: 'Indian Potash Limited', roles: ['Administrator'], landing: { role: 'ADMINISTRATOR', route: '/dashboard' }, workspaces: [{ code: 'ADMINISTRATOR', name: 'Administrator', route: '/dashboard' }], lastWorkspace: null }], financialYears: [{ label: '2026-27', current: true }], context: { companyCode: '1000', financialYear: '2026-27', workspace: 'ADMINISTRATOR' }, helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false } } })),
   );
+  // the session watcher (R22) asks GET /auth/session: the stub answers it, 25 minutes left, so no warning shows
+  await page.route('**/auth/session', (r) => r.fulfill(json({ data: { idleSeconds: 1800, warnSeconds: 300, remainingSeconds: 1500 } })));
   await page.addInitScript(() => {
     sessionStorage.setItem('ams-session', JSON.stringify({ state: { status: 'signedIn', user: { userId: 'u1', employeeCode: '10002', name: 'A. Kumar', team: 'IT team', companyCode: '1000', financialYear: '2026-27', workspace: 'ADMINISTRATOR' }, landing: { role: 'ADMINISTRATOR', route: '/dashboard' } }, version: 0 }));
   });

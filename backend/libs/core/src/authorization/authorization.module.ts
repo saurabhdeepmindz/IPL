@@ -23,6 +23,7 @@ import { OrganisationModule } from '@libs/organisation';
 import { RolesAndPermissionsModule } from '@libs/roles-and-permissions';
 import { AuthCoreModule, JwtAuthGuard } from '../auth';
 import { RedisModule } from '@libs/infrastructure';
+import { SessionGuard, SessionLifecycleModule } from '@libs/session';
 import { CompanyGuard } from './company.guard';
 import { DataScopeFilter } from './data-scope.filter';
 import { PermissionCache } from './permission.cache';
@@ -56,13 +57,15 @@ import { PermissionResolver } from './permission-resolver.service';
  * @dependencies PermissionGuard, CompanyGuard, PermissionResolver, PermissionCache, DataScopeFilter, AuditModule
  */
 @Module({
-  imports: [AuditModule, AuthCoreModule, OrganisationModule, RolesAndPermissionsModule, RedisModule],
+  imports: [AuditModule, AuthCoreModule, OrganisationModule, RolesAndPermissionsModule, RedisModule, SessionLifecycleModule],
   providers: [
     PermissionResolver,
     PermissionCache,
     DataScopeFilter,
     // The authentication guard runs first (guards run in the order they are listed). The sign-in epic replaces it (TBD-ADM01-02).
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    // The session guard follows it: a call whose session has ended or been idle too long is refused (EPIC-LGN-04, decision L-01).
+    { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_GUARD, useClass: CompanyGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

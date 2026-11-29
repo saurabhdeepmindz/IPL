@@ -21,6 +21,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { RedisService } from '@libs/infrastructure';
+import { idleKey, SessionEndService, SessionIdleService } from '@libs/session';
 import { randomUUID } from 'node:crypto';
 import { TokenService } from './token.service';
 import { SignInAuditWriter } from './sign-in-audit.writer';
@@ -68,6 +69,8 @@ export class SessionService {
     private readonly redis: RedisService,
     private readonly tokens: TokenService,
     private readonly audit: SignInAuditWriter,
+    private readonly idle: SessionIdleService,
+    private readonly ender: SessionEndService,
   ) {}
 
   /**
@@ -93,6 +96,7 @@ export class SessionService {
     const refresh = this.tokens.newRefresh();
     const record: SessionRecord = { userId: user.id, employeeCode: user.employeeCode, departmentId: user.departmentId, company: '', refreshHash: refresh.hash, ...(user.mustChange ? { mustChange: true } : {}) };
     await this.redis.setJson('session:' + sid, record, REFRESH_SECONDS);
+    await this.idle.start(sid);
     await this.redis.setJson('refresh:' + refresh.hash, { sid, used: false } satisfies RefreshRecord, REFRESH_SECONDS);
     const known = (await this.redis.getJson<string[]>('usersessions:' + user.id)) ?? [];
     await this.redis.setJson('usersessions:' + user.id, [...known.slice(-9), sid], REFRESH_SECONDS);
@@ -132,6 +136,7 @@ export class SessionService {
   async end(sid: string): Promise<void> {
     const session = await this.redis.getJson<SessionRecord>('session:' + sid);
     await this.redis.deleteKey('session:' + sid);
+    await this.redis.deleteKey(idleKey(sid));
     if (session) await this.redis.deleteKey('refresh:' + session.refreshHash);
   }
 
@@ -146,9 +151,7 @@ export class SessionService {
    * @status    built
    */
   async endAll(userId: string): Promise<void> {
-    const known = (await this.redis.getJson<string[]>('usersessions:' + userId)) ?? [];
-    for (const sid of known) await this.end(sid);
-    await this.redis.deleteKey('usersessions:' + userId);
+    await this.ender.endAllOf(userId, 'FORCED');
   }
 
   async renew(refreshToken: string | undefined): Promise<{ accessToken: string; refreshToken: string; expiresIn: number }> {
@@ -158,6 +161,8 @@ export class SessionService {
     if (!entry) throw new SessionEndedException();
     const session = await this.redis.getJson<SessionRecord>('session:' + entry.sid);
     if (!session) throw new SessionEndedException();
+    // the user was away longer than the idle time (EPIC-LGN-04): the session is over
+    if (!(await this.idle.isAlive(entry.sid))) throw new SessionEndedException();
     if (entry.used) {
       await this.redis.deleteKey('session:' + entry.sid);
       await this.redis.deleteKey('refresh:' + session.refreshHash);

@@ -18,6 +18,8 @@
  * @status         built
  */
 
+import { ConfigModule } from '@nestjs/config';
+import { configurations } from '@config';
 import { Test } from '@nestjs/testing';
 import { DatabaseModule, PrismaService } from '@libs/database';
 import { UsersModule } from '../../module';
@@ -31,7 +33,7 @@ describe('OneTimePasswordRepository (supporting tests, ST-ADM01-007-BE-04)', () 
   const userIds: string[] = [];
 
   beforeAll(async () => {
-    const ref = await Test.createTestingModule({ imports: [DatabaseModule, UsersModule] }).compile();
+    const ref = await Test.createTestingModule({ imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations }), DatabaseModule, UsersModule] }).compile();
     await ref.init();
     prisma = ref.get(PrismaService);
     repo = ref.get(OneTimePasswordRepository);

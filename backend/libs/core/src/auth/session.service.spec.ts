@@ -23,13 +23,16 @@ import { SessionService } from './session.service';
 import { SignInAuditWriter } from './sign-in-audit.writer';
 import { TokenService } from './token.service';
 import { SessionEndedException } from './errors';
+import { SessionEndService, SessionIdleService } from '@libs/session';
 import { FakeRedis, fakeAuditService } from './auth.fakes';
 
 function build() {
   const redis = new FakeRedis();
   const audit = fakeAuditService();
   const jwt = new JwtService({ secret: 'test-secret' });
-  const svc = new SessionService(redis as never, new TokenService(jwt), new SignInAuditWriter(audit as never));
+  const ender = new SessionEndService(redis as never, audit as never);
+  const idle = new SessionIdleService(redis as never, { getNumber: (k: string) => (k === 'session.idleSeconds' ? 1800 : 300) } as never, ender);
+  const svc = new SessionService(redis as never, new TokenService(jwt), new SignInAuditWriter(audit as never), idle, ender);
   return { svc, redis, audit, jwt };
 }
 const user = { id: 'u1', employeeCode: '10002', fullName: 'A. Kumar', departmentId: 'd1' };
@@ -102,5 +105,35 @@ describe('The must-change-password flag survives a refresh (B23)', () => {
     const s = await svc.create(user);
     const r = await svc.renew(s.refreshToken);
     expect(jwt.verify(r.accessToken).mcp).toBeUndefined();
+  });
+});
+
+describe('The idle clock of a session (US-LGN04-002)', () => {
+  /** @tc TC-LGN04-002-J09 @story US-LGN04-002 @ac AC-US-LGN04-002-01 @subtask ST-LGN04-002-BE-03 In plain words: a started session has an idle clock of 30 minutes. */
+  it('TC-LGN04-002-J09 create starts the idle clock', async () => {
+    const { svc, redis } = build();
+    await svc.create(user);
+    const idleKeys = [...redis.store.keys()].filter((k) => k.startsWith('idle:'));
+    expect(idleKeys).toHaveLength(1);
+    expect(await redis.ttl(idleKeys[0])).toBe(1800);
+  });
+
+  /** @tc TC-LGN04-002-J10 @story US-LGN04-002 @ac AC-US-LGN04-002-02 @subtask ST-LGN04-002-BE-03 In plain words: a refresh after the idle time is refused: the user was away, so the session is over. */
+  it('TC-LGN04-002-J10 renew after the idle time is refused with SESSION_ENDED and audited as a time-out', async () => {
+    const { svc, redis, audit } = build();
+    const s = await svc.create(user);
+    redis.advance(1801);
+    await expect(svc.renew(s.refreshToken)).rejects.toBeInstanceOf(SessionEndedException);
+    expect(JSON.stringify(audit.rows)).toContain('SESSION_TIMED_OUT');
+  });
+
+  /** @tc TC-LGN04-003-J02 @story US-LGN04-003 @ac AC-US-LGN04-003-01 @subtask ST-LGN04-003-BE-03 In plain words: ending every session of a user also removes their idle clocks and refresh values. */
+  it('TC-LGN04-003-J02 endAll removes every session, refresh value and idle clock of the user', async () => {
+    const { svc, redis } = build();
+    const a = await svc.create(user);
+    await svc.create(user);
+    await svc.endAll('u1');
+    expect([...redis.store.keys()].filter((k) => /^(session|idle|refresh|usersessions):/.test(k))).toHaveLength(0);
+    await expect(svc.renew(a.refreshToken)).rejects.toBeInstanceOf(SessionEndedException);
   });
 });

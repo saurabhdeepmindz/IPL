@@ -13,7 +13,7 @@
  * @epic       EPIC-LGN-01, EPIC-LGN-02
  * @story      US-LGN01-005, US-LGN01-006, US-LGN01-007, US-LGN02-006, US-LGN02-007, US-LGN02-008, US-LGN03-003, US-LGN03-004, US-LGN03-005
  * @workflow   UF-01
- * @tc         UX-LGN-01, UX-LGN-02, UX-LGN-04, UX-LGN-05, UX-LGN-06, UX-LGN-07, UX-LGN-08, UX-LGN-09, UX-LGN-10, UX-LGN-11, UX-LGN-18
+ * @tc         UX-LGN-01, UX-LGN-02, UX-LGN-04, UX-LGN-05, UX-LGN-06, UX-LGN-07, UX-LGN-08, UX-LGN-09, UX-LGN-10, UX-LGN-11, UX-LGN-12, UX-LGN-18
  * @lld            LLD-EPIC-LGN-01 v0.5 §15
  * @lld-file       docs/modules/LGN/lld/EPIC-LGN-01/LLD-EPIC-LGN-01-Sign-in-v0.5.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-01/pseudo-code/tests/ux/login.ux.spec.ts
@@ -30,6 +30,8 @@ const LOCKED_UNTIL = new Date(2026, 10, 26, 10, 15, 0).toISOString();
 
 async function mockConfig(page: Page) {
   await page.route('**/auth/public-config', (r) => r.fulfill(json({ data: CONFIG })));
+  // the session watcher (R22) asks GET /auth/session once somebody is signed in: 25 minutes left, so no warning shows
+  await page.route('**/auth/session', (r) => r.fulfill(json({ data: { idleSeconds: 1800, warnSeconds: 300, remainingSeconds: 1500 } })));
 }
 
 // UX-LGN-05: the HF page has a shortcut "Open the link from the e-mail (demo)" that is part of the mock-up, not of the product; it is removed from the HF picture.
@@ -163,6 +165,19 @@ async function mockOpening(page: Page) {
   await page.route('**/me', (r) => r.fulfill(json({ data: { ...PROFILE_10002.data, context: { companyCode: '1000', financialYear: '2026-27' } } })));
 }
 
+// UX-LGN-12 and UX-LGN-13 (R22): "Session ended", its warning state and "Signed out". The three pages are public; the warning state needs a signed-in browser whose session has 299 seconds left, so the stub answers GET /auth/session. The countdown and its bar move with time and are painted grey.
+async function mockWarning(page: Page) {
+  await mockConfig(page);
+  await page.context().addCookies([{ name: 'ams_session', value: '1', url: BASE }]);
+  const store = { state: { status: 'signedIn', user: { userId: '', employeeCode: '10002', name: 'A. Kumar', companyCode: '1000' }, landing: null }, version: 0 };
+  await page.addInitScript((value) => sessionStorage.setItem('ams-session', value), JSON.stringify(store));
+  await page.route('**/auth/session', (r) => r.fulfill(json({ data: { idleSeconds: 1800, warnSeconds: 300, remainingSeconds: 299 } })));
+}
+
+async function waitForWarning(page: Page) {
+  await page.getByTestId('session-warning').waitFor();
+}
+
 async function waitForOpeningPage(page: Page) {
   await page.getByTestId('opening').waitFor();
 }
@@ -244,6 +259,9 @@ const SCREENS: UxScreen[] = [
   { id: 'UX-LGN-10-no-access', hf: { file: '01-Login-User-Flow/HF-LGN-10-no-company-access.html', steps: equaliseReference }, app: { url: '/no-company-access', prepare: mockNoCompany, steps: waitForNoAccessPage }, mask: ['.hf-contact .hf-mono', '.contact .mono'] },
   { id: 'UX-LGN-11-opening', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html' }, app: { url: '/choose-work/opening', prepare: mockOpening, steps: waitForOpeningPage } },
   { id: 'UX-LGN-18-opening-two-roles', hf: { file: '01-Login-User-Flow/HF-LGN-11-opening-dashboard.html', suffix: '?u=10234', steps: useWordsOfApp }, app: { url: '/choose-work/opening', prepare: mockOpeningTwoRoles, steps: waitForOpeningPage } },
+  { id: 'UX-LGN-12-session-ended', hf: { file: '01-Login-User-Flow/HF-LGN-12-session-expired.html' }, app: { url: '/session-ended', prepare: mockConfig } },
+  { id: 'UX-LGN-12-warning', hf: { file: '01-Login-User-Flow/HF-LGN-12-session-expired.html', suffix: '#warning' }, app: { url: '/session-ended', prepare: mockWarning, steps: waitForWarning }, mask: ['#cd', '#cdb', '[data-testid="session-warning"] .hf-mono', '[data-testid="session-warning"] .hf-bar'] },
+  { id: 'UX-LGN-13-signed-out', hf: { file: '01-Login-User-Flow/HF-LGN-13-signed-out.html' }, app: { url: '/signed-out', prepare: mockConfig } },
   { id: 'UX-LGN-01-remember', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html', steps: tickRememberInDesign }, app: { url: '/login', prepare: deviceRemembersCode } },
   { id: 'UX-LGN-01-sign-in-mobile', hf: { file: '01-Login-User-Flow/HF-LGN-01-sign-in.html' }, app: { url: '/login', prepare: mockConfig }, viewport: { width: 390, height: 844 } },
 ];

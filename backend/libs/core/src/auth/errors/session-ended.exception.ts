@@ -18,11 +18,4 @@
  * @status         built
  */
 
-import { AppException } from '@libs/common';
-
-/** 401 SESSION_ENDED: the refresh token is missing, used twice, or the session is gone. @story US-LGN01-003 @ac AC-US-LGN01-003-02 */
-export class SessionEndedException extends AppException {
-  constructor() {
-    super(401, 'SESSION_ENDED', 'The session has ended. Please sign in again');
-  }
-}
+export { SessionEndedException } from '@libs/common';

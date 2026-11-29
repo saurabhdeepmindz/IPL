@@ -26,13 +26,13 @@ import { SignInAuditWriter } from './sign-in-audit.writer';
 import { SsoSignInService } from './sso-sign-in.service';
 import { SsoStateStore } from './sso-state.store';
 import { TokenService } from './token.service';
-import { FakeRedis, FakeUserStore, fakeAuditService, makeCredentials } from './auth.fakes';
+import { FakeRedis, FakeUserStore, fakeAuditService, makeCredentials, sessionHelpers } from './auth.fakes';
 
 function build(account: string, user = makeCredentials({ authType: 'SSO', passwordHash: null })) {
   const redis = new FakeRedis();
   const audit = fakeAuditService();
   const writer = new SignInAuditWriter(audit as never);
-  const sessions = new SessionService(redis as never, new TokenService(new JwtService({ secret: 'test-secret' })), writer);
+  const sessions = new SessionService(redis as never, new TokenService(new JwtService({ secret: 'test-secret' })), writer, sessionHelpers(redis, fakeAuditService()).idle, sessionHelpers(redis, fakeAuditService()).ender);
   const idp = new TestIdentityProvider(new ConfigService({ IDP_STUB_ACCOUNT: account }));
   const svc = new SsoSignInService(new SsoStateStore(redis as never), idp, new FakeUserStore(user) as never, sessions, writer);
   return { svc, audit, redis };

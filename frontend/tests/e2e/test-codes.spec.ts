@@ -29,12 +29,13 @@ test.describe('Journey test codes (B24)', () => {
   });
 
   test('a code that a user already has is never returned', () => {
-    const code = '71111';
+    // a probe code outside the range 71000 to 71299 that the first case draws from (inside it, the draw took the free code one run in five)
+    const code = '71411';
     execSync(`${DB} "insert into users (id, employee_code, full_name, email, status, updated_at) values (gen_random_uuid(), '${code}', 'Code Probe', 'probe${code}@example.invalid', 'ACTIVE', now())"`);
     try {
-      // the range holds 71111 (taken) and 71112 (free): only 71112 can come back, and then nothing is left
-      expect(freeEmployeeCode(71111, 2)).toBe('71112');
-      expect(() => freeEmployeeCode(71111, 2)).toThrow(/no free employee code/);
+      // the range holds 71411 (taken) and 71412 (free): only 71412 can come back, and then nothing is left
+      expect(freeEmployeeCode(71411, 2)).toBe('71412');
+      expect(() => freeEmployeeCode(71411, 2)).toThrow(/no free employee code/);
     } finally {
       execSync(`${DB} "delete from users where employee_code = '${code}'"`);
     }

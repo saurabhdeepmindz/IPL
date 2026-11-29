@@ -22,13 +22,15 @@ interface ShellSlots {
   companySwitcher?: ReactNode;
   /** The workspace (role) box of the top bar (EPIC-LGN-05) */
   workspaceSwitcher?: ReactNode;
+  /** Signs the user out: the item of the profile menu (EPIC-LGN-04) */
+  onSignOut?: () => void;
 }
 
 const ShellSlotsContext = createContext<ShellSlots>({});
 
 /** Gives the shell below it its slots. */
-export function ShellSlotsProvider({ companySwitcher, workspaceSwitcher, children }: ShellSlots & { children: ReactNode }) {
-  return <ShellSlotsContext.Provider value={{ companySwitcher, workspaceSwitcher }}>{children}</ShellSlotsContext.Provider>;
+export function ShellSlotsProvider({ companySwitcher, workspaceSwitcher, onSignOut, children }: ShellSlots & { children: ReactNode }) {
+  return <ShellSlotsContext.Provider value={{ companySwitcher, workspaceSwitcher, onSignOut }}>{children}</ShellSlotsContext.Provider>;
 }
 
 /** The slots of the nearest provider (none when there is no provider). */

@@ -42,7 +42,8 @@ test.describe('Application sends visitors without a session to sign-in (US-LGN01
     await submitPassword(page, code, PASSWORD);
     await page.waitForURL('**/choose-work**');
     await page.goto('/login');
-    await expect(page).toHaveURL(/\/choose-work/);
+    // a user with no company is sent on to the company page and from there to the no-access page; either way the sign-in page is left
+    await expect(page).toHaveURL(/\/(choose-work|no-company-access)/);
     await shot(page, 'TC-LGN01-008-E02_sent-on');
   });
 });

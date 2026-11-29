@@ -103,6 +103,20 @@ export class RedisService implements OnModuleDestroy {
   }
 
   /**
+   * Seconds left of a key.
+   *
+   * In plain words: how long Redis will keep the key; -2 when it does not exist and -1 when it never expires.
+   *
+   * @param key Key without the prefix
+   * @returns The seconds left, or -2, or -1
+   * @throws CacheUnavailableException when Redis cannot be reached
+   * @dependencies Redis.ttl
+   */
+  async ttl(key: string): Promise<number> {
+    return this.guard(() => this.client.ttl(this.k(key)));
+  }
+
+  /**
    * Count one call in a time window.
    *
    * In plain words: adds one to a counter that Redis removes after the window; the first call starts the window.
