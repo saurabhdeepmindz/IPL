@@ -91,7 +91,7 @@ describe('User changes a temporary password at first sign-in (US-LGN02-008)', ()
     expect(push).not.toHaveBeenCalled();
   });
 
-  /** @story US-LGN02-008 @ac AC-US-LGN02-008-02 @subtask ST-LGN02-008-FE-02 In plain words: supporting test. Empty or unequal entries are stopped in the browser, the same password as the temporary one too, and good entries are saved and lead on. */
+  /** @tc TC-LGN02-008-V01 @story US-LGN02-008 @ac AC-US-LGN02-008-02 @subtask ST-LGN02-008-FE-02 In plain words: supporting test. Empty or unequal entries are stopped in the browser, the same password as the temporary one too, and good entries are saved and lead on. */
   it('supporting: the form stops bad entries in the browser and saves good ones', async () => {
     const post = vi.spyOn(authHttp, 'post').mockResolvedValue(saved);
     const user = userEvent.setup();

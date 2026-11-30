@@ -22,6 +22,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ForgotPasswordPage } from '@/features/auth/components/ForgotPasswordPage';
 import { SessionWatcher } from '@/features/auth/components/SessionWatcher';
+import { SessionWarningDialog } from '@/features/auth/components/SessionWarningDialog';
 import { SignInPage } from '@/features/auth/components/SignInPage';
 import { signInSchema } from '@/features/auth/schemas/signInSchema';
 import { authHttp } from '@/features/auth/services/auth.service';
@@ -95,5 +96,35 @@ describe('Login gaps (second test-case review)', () => {
     first.unmount();
     wrapper(<SignInPage />);
     expect(await screen.findByTestId('password')).toHaveValue('');
+  });
+
+  /** @tc TC-LGN01-005-E06 @story US-LGN01-005 @ac AC-US-LGN01-005-01 @subtask ST-LGN01-005-FE-01 */
+  it('E06 the employee code the user chose to remember is filled in, and a bad stored value is ignored', async () => {
+    vi.spyOn(authHttp, 'get').mockResolvedValue({ data: { data: { ssoAvailable: false, idpMode: 'saml', helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false } } } });
+    localStorage.setItem('ams-rem-code', '10002');
+    const first = wrapper(<SignInPage />);
+    await waitFor(() => expect(screen.getByTestId('employee-code')).toHaveValue('10002'));
+    first.unmount();
+    localStorage.setItem('ams-rem-code', '<script>');
+    wrapper(<SignInPage />);
+    expect(await screen.findByTestId('employee-code')).toHaveValue('');
+    localStorage.removeItem('ams-rem-code');
+  });
+
+  /** @tc TC-LGN04-004-E03 @story US-LGN04-004 @ac AC-US-LGN04-004-03 @subtask ST-LGN04-004-FE-02 */
+  it('E03 the warning dialog is a named alert dialog and both buttons work from the keyboard (the start focus is checked in the browser journey)', async () => {
+    const stay = vi.fn();
+    const out = vi.fn();
+    const user = userEvent.setup();
+    render(<SessionWarningDialog secondsLeft={240} totalSeconds={300} onStay={stay} onSignOut={out} />);
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAccessibleName('Are you still there?');
+    screen.getByTestId('session-stay').focus();
+    await user.keyboard('{Enter}');
+    expect(stay).toHaveBeenCalledTimes(1);
+    screen.getByTestId('session-sign-out-now').focus();
+    await user.keyboard(' ');
+    expect(out).toHaveBeenCalledTimes(1);
   });
 });
