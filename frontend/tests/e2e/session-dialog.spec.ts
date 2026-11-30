@@ -51,8 +51,7 @@ test.describe('The session warning dialog can be used without a mouse (US-LGN04-
   });
 
   /** @tc TC-LGN04-004-E04 @story US-LGN04-004 @ac AC-US-LGN04-004-03 @subtask ST-LGN04-004-FE-03 @defect DEF-LGN-006 */
-  test('TC-LGN04-004-E04 Tab and Shift+Tab keep the focus inside the dialog (expected failure until DEF-LGN-006 is fixed)', async ({ page }) => {
-    test.fail(true, 'DEF-LGN-006: the dialog has no focus trap, Tab leaves it');
+  test('TC-LGN04-004-E04 Tab and Shift+Tab keep the focus inside the dialog (DEF-LGN-006)', async ({ page }) => {
     await openWarning(page);
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Tab');
