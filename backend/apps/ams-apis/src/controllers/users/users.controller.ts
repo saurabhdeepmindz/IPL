@@ -20,7 +20,7 @@
 
 import { Body, Controller, Get, Param, Post, Put, Query, Req, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
-import { ListQuery, okResponse } from '@libs/common';
+import { ListQuery, okResponse, EmployeeCodePipe } from '@libs/common';
 import { RateLimitGuard, RateLimited } from '@libs/security';
 import { RequirePermission, SessionUser } from '@libs/core';
 import { UserDetails, UserInput, UserRecord, UsersCommandService, UsersQueryService } from '@libs/users';
@@ -149,7 +149,7 @@ export class UsersController {
   @RequirePermission('users.view')
   @ApiOperation({ summary: 'Read a user (API-USR-03)' })
   @Get(':employeeCode')
-  async getOne(@Param('employeeCode') employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+  async getOne(@Param('employeeCode', EmployeeCodePipe) employeeCode: string, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
     return okResponse(toDetails(await this.query.getDetails(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true })));
   }
 
@@ -209,7 +209,7 @@ export class UsersController {
   @RequirePermission('users.manage')
   @ApiOperation({ summary: 'Change a user (API-USR-04)' })
   @Put(':employeeCode')
-  async update(@Param('employeeCode') employeeCode: string, @Body() dto: UpdateUserDto, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
+  async update(@Param('employeeCode', EmployeeCodePipe) employeeCode: string, @Body() dto: UpdateUserDto, @Req() req: { user: SessionUser; allCompanies?: boolean }): Promise<unknown> {
     await this.query.assertVisible(employeeCode, { sessionCompany: req.user.companyCode, allCompanies: req.allCompanies === true });
     const saved = await this.command.update(employeeCode, toInput(dto, employeeCode, dto.newEmployeeCode), req.user.userId, req.user.employeeCode);
     return okResponse(toDetails(await this.query.getDetails(saved.employeeCode)));
