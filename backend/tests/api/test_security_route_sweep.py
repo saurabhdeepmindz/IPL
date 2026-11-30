@@ -47,10 +47,8 @@ def _body(value: str) -> dict:
     return {f: value for f in TEXT_FIELDS} | {"employeeCodes": [value], "permissions": [], "users": []}
 
 
-# DEF-SEC-005 (found by this sweep, 30 Nov 2026): a NUL or control character in a path identifier makes four routes answer 500; strict expected failure until the fix is merged
-OPEN_DEF_SEC_005 = {"nul", "control"}
-_cases = [pytest.param(h, id=i, marks=pytest.mark.xfail(strict=True, reason="DEF-SEC-005")) if i in OPEN_DEF_SEC_005 else pytest.param(h, id=i)
-          for h, i in zip(HOSTILE, ["nul", "header-break", "markup", "sql", "control", "long", "template"])]
+# DEF-SEC-005 (found by this sweep, 30 Nov 2026): a NUL or control character in a path identifier made four routes answer 500; the cases `nul` and `control` were strict expected failures until the fix. They now run like the others.
+_cases = [pytest.param(h, id=i) for h, i in zip(HOSTILE, ["nul", "header-break", "markup", "sql", "control", "long", "template"])]
 
 
 @pytest.mark.parametrize("hostile", _cases)
