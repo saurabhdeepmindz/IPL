@@ -51,6 +51,7 @@ export class PasswordResetTokenDatabaseRepository extends PasswordResetTokenRepo
     const row = await this.prisma.db.passwordResetToken.findUnique({ where: { tokenHash }, include: { user: true } });
     if (!row || row.usedAt || row.replacedAt) return null;
     if (now.getTime() - row.issuedAt.getTime() > maxAgeMinutes * 60000) return null;
+    if (row.user.status !== 'ACTIVE' && row.user.status !== 'LOCKED') return null; // DEF-LGN-004: an inactive user cannot use a link
     return { userId: row.userId, employeeCode: row.user.employeeCode, email: row.user.email, fullName: row.user.fullName };
   }
 

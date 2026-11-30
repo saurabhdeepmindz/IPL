@@ -81,9 +81,11 @@ export class FakeAudit {
 export class FakePasswordWrites {
   calls: string[] = [];
   hash: string | null = null;
-  async setPasswordHash(_u: string, hash: string): Promise<void> {
+  options: { keepLock?: boolean } | undefined = undefined;
+  async setPasswordHash(_u: string, hash: string, _type?: string, options?: { keepLock?: boolean }): Promise<void> {
     this.calls.push('hash');
     this.hash = hash;
+    this.options = options;
   }
   async markOneTimePasswordUsed(): Promise<void> {
     this.calls.push('otp-used');

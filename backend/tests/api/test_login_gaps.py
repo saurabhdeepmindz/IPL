@@ -15,7 +15,6 @@
 """
 from datetime import datetime, timedelta, timezone
 
-import pytest
 import requests
 from conftest import AUTH, TEST_PASSWORD, bearer, make_reset_token
 from test_auth_sso import callback, start
@@ -58,7 +57,6 @@ def test_late_answer_after_cancel_is_ignored(auth_api, local_user):
     assert "choose-work" not in late.headers.get("location", "")
 
 
-@pytest.mark.xfail(strict=True, reason="DEF-LGN-005: a reset clears the lock")
 def test_locked_user_can_still_reset_the_password_and_stays_locked(local_user, db):
     """
     @tc TC-LGN02-001-E04
@@ -77,7 +75,6 @@ def test_locked_user_can_still_reset_the_password_and_stays_locked(local_user, d
     assert row[0] == "LOCKED" and row[1] is not None
 
 
-@pytest.mark.xfail(strict=True, reason="DEF-LGN-004: a reset works for an inactive user")
 def test_inactive_user_gets_the_same_410(local_user, db):
     """
     @tc TC-LGN02-002-E03
