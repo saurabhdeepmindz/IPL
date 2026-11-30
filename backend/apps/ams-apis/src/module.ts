@@ -24,6 +24,7 @@ import { DatabaseModule } from '@libs/database';
 import { DevAuthModule } from './dev-auth/dev-auth.module';
 import { PermissionMatrixModule, RoleAssignmentModule, RolesAndPermissionsModule } from '@libs/roles-and-permissions';
 import { RateLimitModule } from '@libs/security';
+import { CspReportController } from './controllers/security/csp-report.controller';
 import { SettingsModule } from '@libs/settings';
 import { UsersModule } from '@libs/users';
 import { HealthController } from './controllers/health/health.controller';
@@ -56,7 +57,7 @@ import { RolesController } from './controllers/roles/roles.controller';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, load: configurations, validate: validateEnv }), DatabaseModule, AuthorizationModule, PermissionCacheBridgeModule, RolesAndPermissionsModule, PermissionMatrixModule, RoleAssignmentModule, UsersModule, OrganisationModule, CompanySelectionModule, RateLimitModule, SettingsModule, DevAuthModule.register()],
   // PermissionMatrixController must come before RolesController: PUT /roles/permissions would otherwise be read as PUT /roles/:roleId (decision L-27).
-  controllers: [HealthController, PermissionMatrixController, RolesController, RoleAssignmentController, UsersController, UsersLifecycleController, UsersImportController, MastersController, MeController],
+  controllers: [HealthController, CspReportController, PermissionMatrixController, RolesController, RoleAssignmentController, UsersController, UsersLifecycleController, UsersImportController, MastersController, MeController],
   providers: [
     MeProfileTransformer,
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },

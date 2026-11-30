@@ -16,10 +16,14 @@ const contentPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  `report-uri ${process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3000/api/v1'}/csp-report`,
 ].join('; ');
 
+// US-SEC01-018: the setting csp.enforce is the environment value CSP_ENFORCE. Only the word true enforces; the owner sets it after two clean weeks of the summaries (docs/reports/csp/).
+const enforce = process.env.CSP_ENFORCE === 'true';
+
 const securityHeaders = [
-  { key: 'Content-Security-Policy-Report-Only', value: contentPolicy },
+  { key: enforce ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', value: contentPolicy },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },

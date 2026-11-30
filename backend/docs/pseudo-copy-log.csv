@@ -293,3 +293,6 @@ date,story,file,lld_version,result
 2026-11-29,US-SEC01-017,tests/process/test_incident_plan.py,v0.5,copied
 2026-11-29,US-SEC01-017,tests/static/test_component_list.py,v0.5,copied
 2026-11-29,US-SEC01-017,tests/static/test_locked_install.py,v0.5,copied
+2026-11-30,US-SEC01-018,apps/ams-apis/src/controllers/security/csp-report.controller.ts,v0.12,copied
+2026-11-30,US-SEC01-018,libs/security/src/csp/csp-report.service.ts,v0.12,copied
+2026-11-30,US-SEC01-018,tests/api/test_security_csp_report.py,v0.12,copied
