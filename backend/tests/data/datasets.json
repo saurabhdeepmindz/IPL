@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "version": "0.1",
+    "written": "2026-11-30",
+    "note": "Named test accounts for the test and staging databases only. Codes 60001 to 60099 belong to this file; the seeded Administrator 10001 and the codes the tests draw at random (80000 and 90000 ranges) are not touched. Names are made up.",
+    "password": "Test@12345",
+    "passwordHash": "$2b$12$2jFUI/81n4RIbETaphMEPOz9agYiEQ9ssh5jia3BPY87Dt8B1ectq"
+  },
+  "sets": {
+    "accounts": {
+      "purpose": "One local-password account per standard role in company IPL, to sign in as each role",
+      "usedBy": "LGN journeys (TC-LGN01-*, TC-LGN03-*), ADM-A1 role cases (TC-ADM01-*)",
+      "users": [
+        {"code": "60001", "name": "Demo Administrator", "roles": [["ADMINISTRATOR", "IPL"]]},
+        {"code": "60002", "name": "Demo Initiator", "roles": [["INITIATOR", "IPL"]]},
+        {"code": "60003", "name": "Demo Processor", "roles": [["PROCESSOR", "IPL"]]},
+        {"code": "60004", "name": "Demo Finance", "roles": [["FINANCE", "IPL"]]},
+        {"code": "60005", "name": "Demo Report Viewer", "roles": [["REPORT_VIEWER", "IPL"]]},
+        {"code": "60006", "name": "Demo Auditor", "roles": [["AUDITOR", "IPL"]]}
+      ]
+    },
+    "companies": {
+      "purpose": "Company separation: users with a role in the second company, and one user in both",
+      "usedBy": "TC-LGN03-*, TC-ADM01-* company scope, TC-SEC01-001-*",
+      "users": [
+        {"code": "60011", "name": "Demo Second Company Administrator", "roles": [["ADMINISTRATOR", "IPLFB"]]},
+        {"code": "60012", "name": "Demo Second Company Initiator", "roles": [["INITIATOR", "IPLFB"]]},
+        {"code": "60013", "name": "Demo Two Companies", "roles": [["INITIATOR", "IPL"], ["PROCESSOR", "IPLFB"]]}
+      ]
+    },
+    "states": {
+      "purpose": "Account states the sign-in and the user list must handle",
+      "usedBy": "TC-LGN01-001-E*, TC-LGN02-*, TC-ADM01-005-*",
+      "users": [
+        {"code": "60021", "name": "Demo Locked", "roles": [["INITIATOR", "IPL"]], "status": "LOCKED", "failedAttempts": 5, "lockedMinutes": 15},
+        {"code": "60022", "name": "Demo Deactivated", "roles": [["INITIATOR", "IPL"]], "status": "INACTIVE"},
+        {"code": "60023", "name": "Demo Temporary Password", "roles": [["INITIATOR", "IPL"]], "mustChangePassword": true},
+        {"code": "60024", "name": "Demo Role Starts Tomorrow", "roles": [["INITIATOR", "IPL"]], "validFromDays": 1},
+        {"code": "60025", "name": "Demo Role Ended", "roles": [["INITIATOR", "IPL"]], "validFromDays": -60, "validToDays": -1},
+        {"code": "60026", "name": "Demo Two Roles One Company", "roles": [["INITIATOR", "IPL"], ["PROCESSOR", "IPL"]]},
+        {"code": "60027", "name": "Demo No Company", "roles": []}
+      ]
+    }
+  }
+}
