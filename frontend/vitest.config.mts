@@ -34,6 +34,10 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: path.join(dirname, '.storybook') })],
         test: {
           name: 'storybook',
+          // DEF-TST-003: the browser stories start cold and used to time out in the first run of the gate; they get a longer timeout and run one file at a time
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
+          fileParallelism: false,
           browser: {
             enabled: true,
             headless: true,

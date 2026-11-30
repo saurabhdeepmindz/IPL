@@ -67,7 +67,7 @@ export function UserFilters({ value, onChange }: UserFiltersProps) {
     <div className={hf('toolbar')} data-testid="users-filters">
       <div className={hf('search')} style={{ flex: 1, maxWidth: 420 }}>
         <HfIcon name="search" />
-        <input className={hf('input')} type="search" placeholder="Search employee code, name or e-mail" aria-label="Search users" value={text} onChange={(e) => setText(e.target.value)} />
+        <input className={hf('input')} type="search" placeholder="Search employee code, name or e-mail" aria-label="Search users" maxLength={100} value={text} onChange={(e) => setText(e.target.value)} />
       </div>
       <select className={hf('select')} aria-label="Department" value={value.departmentId ?? ''} onChange={(e) => set({ departmentId: e.target.value })}>
         <option value="">All departments</option>

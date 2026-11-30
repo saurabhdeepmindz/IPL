@@ -51,9 +51,9 @@ describe('user form messages', () => {
    * @story US-ADM01-002
    * @ac AC-US002-02
    * @defect DEF-ADM-002
-   * Expected failure until DEF-ADM-002 is fixed: the search box of the user list has no 100-character limit (found by this review).
+   * DEF-ADM-002: the search box of the user list stops at 100 characters (an expected failure until the fix of R38).
    */
-  it.fails('V01 the search box stops accepting more than 100 characters', () => {
+  it('V01 the search box stops accepting more than 100 characters', () => {
     const source = readFileSync(join(process.cwd(), 'src/features/users/components/UserFilters/UserFilters.tsx'), 'utf8');
     const input = source.split('\n').find((l) => l.includes('aria-label="Search users"')) ?? '';
     expect(input).toMatch(/maxLength=\{?"?100/);
