@@ -102,7 +102,31 @@ test.describe('User action journeys (story 008)', () => {
    * @subtask   ST-ADM01-008-FE-03
    * In plain words: journey: the failed e-mail message with Resend. Not live (decision L-20 of EPIC-LGN-02, open): the real e-mail adapter exists since R14 and the stand-in is deleted; it answers FAILED only when the e-mail cannot be queued (the queue is down), because a failing mail server is retried in the background and shows no error to the user (decision L-11). The case is proved by J02 with the contract mock and by the Jest cases of the real mailer; a live proof needs a test that stops the queue.
    */
-  test.fixme('E02 the failed e-mail message with Resend (needs a test that stops the queue, decision L-20 of EPIC-LGN-02)', async () => {});
+  test('E02 the failed e-mail message with Resend (the first answer is the contract mock FAILED, decision L-20; the real FAILED is proved in Jest)', async ({ page, request }) => {
+    const code = newCode();
+    made.push(code);
+    await makeUser(request, code, 'LOCAL');
+    await signIn(page);
+    // Decision L-20: FAILED means "could not be queued". That cannot be made in a real run (the queue and the cache share one Redis, so the API then answers 503 to everything), so the first call is answered with the contract answer; the real mailer's FAILED is proved by `temporary-password-mailer.real.spec.ts`.
+    let calls = 0;
+    await page.route(`**/users/${code}/one-time-password`, async (route) => {
+      calls += 1;
+      if (calls === 1) await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { emailStatus: 'FAILED' } }) });
+      else await route.continue();
+    });
+    const row = await openRow(page, code);
+    await row.getByRole('button', { name: `Actions for E2E Action ${code}` }).click();
+    await page.getByRole('menuitem', { name: 'Resend one-time password' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirm' }).click();
+    const notice = page.getByTestId('user-action-notice');
+    await expect(notice).toContainText('The e-mail was not sent.');
+    await expect(notice.getByRole('button', { name: 'Resend' })).toBeVisible();
+    await shot(page, 'E02', 'failed');
+    // Resend goes to the real API this time and the notice says the e-mail was sent
+    await notice.getByRole('button', { name: 'Resend' }).click();
+    await expect(page.getByTestId('user-action-notice')).toContainText(`A new one-time password was e-mailed to action${code}@example.invalid.`);
+    await shot(page, 'E02', 'resent');
+  });
 
   /**
    * @tc        TC-ADM01-008-E03
