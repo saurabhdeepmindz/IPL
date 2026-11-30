@@ -13,10 +13,10 @@
  * @story          US-LGN04-004
  * @subtask        ST-LGN04-004-FE-02
  * @screen         LGN-12
- * @lld            LLD-EPIC-LGN-04 v0.2 §6.1
- * @lld-file       docs/modules/LGN/lld/EPIC-LGN-04/LLD-EPIC-LGN-04-Session-v0.2.md
+ * @lld            LLD-EPIC-LGN-04 v0.4 §6.1, §6.3
+ * @lld-file       docs/modules/LGN/lld/EPIC-LGN-04/LLD-EPIC-LGN-04-Session-v0.4.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-04/pseudo-code/src/features/auth/components/SessionWarningDialog.tsx
- * @lld-synced     v0.2
+ * @lld-synced     v0.4
  * @status         built
  */
 'use client';
