@@ -85,7 +85,7 @@ describe('System signs a user in with employee code and password (US-LGN01-001)'
     expect(Object.keys(r)).not.toContain('otpRequired');
   });
 
-  /** @tc TC-LGN01-001-J04 @story US-LGN01-001 @ac AC-US-LGN01-001-04 @subtask ST-LGN01-001-BE-04 */
+  /** @tc TC-LGN01-001-J04 @tc TC-LGN01-001-E05 @story US-LGN01-001 @ac AC-US-LGN01-001-04 @subtask ST-LGN01-001-BE-04 */
   it('TC-LGN01-001-J04 a wrong code and a wrong password give the same 401 answer', async () => {
     const a = build();
     const b = build();
@@ -116,7 +116,7 @@ describe('System signs a user in with employee code and password (US-LGN01-001)'
     expect(locked.details.reference).toMatch(/^LCK-\d{4}-[A-Z0-9]{4}$/);
   });
 
-  /** @tc TC-LGN01-001-J06 @story US-LGN01-001 @ac AC-US-LGN01-001-06 @subtask ST-LGN01-001-BE-04 */
+  /** @tc TC-LGN01-001-J06 @tc TC-LGN01-001-E03 @story US-LGN01-001 @ac AC-US-LGN01-001-06 @subtask ST-LGN01-001-BE-04 */
   it('TC-LGN01-001-J06 a locked account refuses a right password until 15 minutes pass; then the sign-in works and the counter is cleared', async () => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'setTimeout'] }).setSystemTime(new Date('2026-11-26T10:00:00Z'));
     const { svc, store } = build(makeCredentials({ status: 'LOCKED', failedAttempts: 5, lockedUntil: new Date('2026-11-26T10:15:00Z') }));

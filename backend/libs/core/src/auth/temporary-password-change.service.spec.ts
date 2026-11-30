@@ -60,7 +60,7 @@ describe('System changes a temporary password (US-LGN02-004)', () => {
     expect(history.rows).toEqual(['H:Newpass1!']);
   });
 
-  /** @tc TC-LGN02-004-J03 @story US-LGN02-004 @ac AC-US-LGN02-004-03 @subtask ST-LGN02-004-BE-04 */
+  /** @tc TC-LGN02-004-J03 @tc TC-LGN02-004-E01 @story US-LGN02-004 @ac AC-US-LGN02-004-03 @subtask ST-LGN02-004-BE-04 */
   it('TC-LGN02-004-J03 a wrong temporary password is 401 and counts as a failed sign-in', async () => {
     const { svc, writes } = build();
     await expect(svc.change({ temporaryPassword: 'wrong', newPassword: 'Newpass1!' }, me)).rejects.toBeInstanceOf(InvalidCredentialsException);

@@ -52,7 +52,7 @@ describe('System keeps the session and renews the access token (US-LGN01-003)', 
     expect(JSON.stringify([...redis.store.entries()])).not.toContain(s.refreshToken);
   });
 
-  /** @tc TC-LGN01-003-J02 @story US-LGN01-003 @ac AC-US-LGN01-003-02 @subtask ST-LGN01-003-BE-03 */
+  /** @tc TC-LGN01-003-J02 @tc TC-LGN01-003-E02 @story US-LGN01-003 @ac AC-US-LGN01-003-02 @subtask ST-LGN01-003-BE-03 */
   it('TC-LGN01-003-J02 a valid refresh token gives a new access token and a new refresh token; the old one ends the session when used again', async () => {
     const { svc, audit, jwt } = build();
     const s = await svc.create(user);

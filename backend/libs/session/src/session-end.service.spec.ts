@@ -43,7 +43,7 @@ describe('System ends a session (US-LGN04-001)', () => {
     expect(audit.rows[0]).toMatchObject({ actor: '10234', entity: 'Session', entityKey: '10234', companyCode: 'IPL', reason: 'SESSION_SIGNED_OUT' });
   });
 
-  /** @tc TC-LGN04-001-J02 @story US-LGN04-001 @ac AC-US-LGN04-001-02 @subtask ST-LGN04-001-BE-03 In plain words: a session that is already gone is not an error and writes nothing. */
+  /** @tc TC-LGN04-001-J02 @tc TC-LGN04-001-E02 @tc TC-LGN04-001-E01 @story US-LGN04-001 @ac AC-US-LGN04-001-02 @subtask ST-LGN04-001-BE-03 In plain words: a session that is already gone is not an error and writes nothing. */
   it('TC-LGN04-001-J02 ending a session that is gone does nothing and writes no audit entry', async () => {
     const { service, audit } = await make();
     expect(await service.end('sid-unknown', 'SIGNED_OUT')).toBe(false);

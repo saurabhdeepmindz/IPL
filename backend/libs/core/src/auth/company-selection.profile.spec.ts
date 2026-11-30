@@ -78,7 +78,7 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     expect(roles.listCompaniesByUser).toHaveBeenNthCalledWith(2, 'user-b', expect.any(Date));
   });
 
-  /** @tc TC-LGN03-001-J02 @story US-LGN03-001 @ac AC-US-LGN03-001-02 @subtask ST-LGN03-001-BE-03 In plain words: a user with several companies sees each with the own roles in it. */
+  /** @tc TC-LGN03-001-J02 @tc TC-LGN03-001-E02 @story US-LGN03-001 @ac AC-US-LGN03-001-02 @subtask ST-LGN03-001-BE-03 In plain words: a user with several companies sees each with the own roles in it. */
   it('TC-LGN03-001-J02 a user with several companies sees the roles of each', async () => {
     const { service } = await make({
       'user-a': [
@@ -134,7 +134,7 @@ describe('CompanySelectionService.profile (US-LGN03-001)', () => {
     expect((await service.profile({ ...A, financialYear: '2026-27' })).context).toEqual({ companyCode: 'IPL', financialYear: '2026-27', workspace: null });
   });
 
-  /** @tc TC-LGN03-001-J04 @story US-LGN03-001 @ac AC-US-LGN03-001-04 @subtask ST-LGN03-001-BE-03 In plain words: a user with no company valid today gets an empty list and the helpdesk values, not an error. */
+  /** @tc TC-LGN03-001-J04 @tc TC-LGN03-001-E03 @tc TC-LGN03-001-E01 @story US-LGN03-001 @ac AC-US-LGN03-001-04 @subtask ST-LGN03-001-BE-03 In plain words: a user with no company valid today gets an empty list and the helpdesk values, not an error. */
   it('TC-LGN03-001-J04 a user with no company gets an empty list and the helpdesk values', async () => {
     const { service } = await make({});
     const profile = await service.profile(A);

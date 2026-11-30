@@ -26,7 +26,7 @@ import { SettingsService } from './settings.service';
 const svc = (env: Record<string, string> = {}) => new SettingsService(new ConfigService(env));
 
 describe('System serves the sign-in settings before sign-in (US-LGN01-004)', () => {
-  /** @tc TC-LGN01-004-J01 @story US-LGN01-004 @ac AC-US-LGN01-004-01 @subtask ST-LGN01-004-BE-02 */
+  /** @tc TC-LGN01-004-J01 @tc TC-LGN01-004-E01 @story US-LGN01-004 @ac AC-US-LGN01-004-01 @subtask ST-LGN01-004-BE-02 */
   it('TC-LGN01-004-J01 the helpdesk phone, e-mail and hours come from the settings, with the placeholder flag', () => {
     const body = new PublicConfigTransformer().toBody(svc({ SETTING_HELPDESK_PHONE: '+91 11 2345 6789' }), 'stub', false);
     expect(body.helpdesk.phone).toBe('+91 11 2345 6789');
@@ -35,7 +35,7 @@ describe('System serves the sign-in settings before sign-in (US-LGN01-004)', () 
     expect(body.helpdesk.placeholder).toBe(true);
   });
 
-  /** @tc TC-LGN01-004-J02 @story US-LGN01-004 @ac AC-US-LGN01-004-02 @subtask ST-LGN01-004-BE-02 */
+  /** @tc TC-LGN01-004-J02 @tc TC-LGN01-004-E02 @story US-LGN01-004 @ac AC-US-LGN01-004-02 @subtask ST-LGN01-004-BE-02 */
   it('TC-LGN01-004-J02 the identity mode shows stub outside production and is left out in production', () => {
     const t = new PublicConfigTransformer();
     expect(t.toBody(svc(), 'stub', false).idpMode).toBe('stub');

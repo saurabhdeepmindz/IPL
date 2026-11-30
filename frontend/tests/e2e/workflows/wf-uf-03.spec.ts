@@ -69,7 +69,7 @@ test.describe('QA engineer verifies company separation and landing end to end (U
     }
   });
 
-  /** @tc TC-LGN03-007-E02 @story US-LGN03-007 @ac AC-US-LGN03-007-02 @subtask ST-LGN03-007-IN-02 */
+  /** @tc TC-LGN03-007-E02 @tc TC-LGN03-007-J01 @story US-LGN03-007 @ac AC-US-LGN03-007-02 @subtask ST-LGN03-007-IN-02 */
   test('WF-UF-03 TC-LGN03-007-E02 users with different roles each land on the page of the own role; a user with two companies switches from the header; a user with no company is told whom to call', async ({ page }) => {
     // Administrator in IPL, Auditor in IPLFB: company page, Opening page, dashboard, switch from the header
     const both = makeLocalUser();

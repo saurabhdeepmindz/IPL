@@ -51,7 +51,7 @@ test.describe('QA engineer verifies sign-in end to end with the Administrator mo
     removeMadeUsers();
   });
 
-  /** @tc TC-LGN01-009-E01 @story US-LGN01-009 @ac AC-US-LGN01-009-01 @subtask ST-LGN01-009-IN-02 */
+  /** @tc TC-LGN01-009-E01 @tc TC-LGN01-009-J01 @story US-LGN01-009 @ac AC-US-LGN01-009-01 @subtask ST-LGN01-009-IN-02 */
   test('TC-LGN01-009-E01 a user the Administrator created signs in in the browser and reaches the next step', async ({ page, request }) => {
     const code = await adminCreates(request);
     await page.goto('/login');

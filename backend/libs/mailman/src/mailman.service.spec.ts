@@ -75,7 +75,7 @@ describe('System sends e-mail through the configured transport (US-LGN02-005)', 
     expect(log.rows).toEqual([{ messageName: 'reset-link', recipient: 'a.kumar@ipl.example', result: 'SENT', attempts: 1 }]);
   });
 
-  /** @tc TC-LGN02-005-J02 @story US-LGN02-005 @ac AC-US-LGN02-005-02 @subtask ST-LGN02-005-BE-04 */
+  /** @tc TC-LGN02-005-J02 @tc TC-LGN02-005-E03 @tc TC-LGN02-001-E03 @story US-LGN02-005 @ac AC-US-LGN02-005-02 @subtask ST-LGN02-005-BE-04 */
   it('TC-LGN02-005-J02 a failing transport records FAILED and rethrows so the queue retries; the caller sees no error', async () => {
     const { queue, transport, log, mailman } = build();
     transport.down = true;
@@ -100,7 +100,7 @@ describe('System sends e-mail through the configured transport (US-LGN02-005)', 
     await expect(real.send({ email: 'a@ipl.example', fullName: 'A. Kumar' }, 'Temp#1234')).resolves.toBe('FAILED');
   });
 
-  /** @tc TC-LGN02-005-J04 @story US-LGN02-005 @ac AC-US-LGN02-005-04 @subtask ST-LGN02-005-BE-04 */
+  /** @tc TC-LGN02-005-J04 @tc TC-LGN02-005-E02 @tc TC-LGN02-005-E01 @story US-LGN02-005 @ac AC-US-LGN02-005-04 @subtask ST-LGN02-005-BE-04 */
   it('TC-LGN02-005-J04 the log transport writes the link but never a password, and log is refused in production', async () => {
     const lines: string[] = [];
     jest.spyOn(Logger.prototype, 'log').mockImplementation((m: unknown) => void lines.push(String(m)));

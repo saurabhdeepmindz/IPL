@@ -27,7 +27,7 @@ const admin = async (request: APIRequestContext) => ({ Authorization: `Bearer ${
 test.describe('QA engineer verifies the Administrator module and the session end together (US-LGN04-007)', () => {
   test.afterAll(() => removeMadeUsers());
 
-  /** @tc TC-LGN04-007-E01 @story US-LGN04-007 @ac AC-US-LGN04-007-01 @subtask ST-LGN04-007-IN-02 */
+  /** @tc TC-LGN04-007-E01 @tc TC-LGN04-005-E02 @story US-LGN04-007 @ac AC-US-LGN04-007-01 @subtask ST-LGN04-007-IN-02 */
   test('TC-LGN04-007-E01 a user the Administrator deactivates is sent to the session-ended page and cannot sign in again', async ({ page, request }) => {
     const code = makeLocalUser();
     grantRoleInDatabase(code, 'INITIATOR', 'IPL');

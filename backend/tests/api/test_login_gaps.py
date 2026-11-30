@@ -107,6 +107,7 @@ def test_temporary_password_is_not_in_the_history(local_user, db):
 def test_first_password_is_not_checked_against_a_history(local_user, db):
     """
     @tc TC-LGN02-003-E02
+    @tc TC-LGN02-004-E03
     @story US-LGN02-003
     @ac AC-US-LGN02-003-01
     @subtask ST-LGN02-003-BE-04

@@ -82,7 +82,7 @@ describe('System signs a user in with single sign-on (US-LGN01-002)', () => {
     if (!r.result.ok) expect(r.result.kind).toBe('noaccount');
   });
 
-  /** @tc TC-LGN01-002-J05 @story US-LGN01-002 @ac AC-US-LGN01-002-05 @subtask ST-LGN01-002-BE-04 */
+  /** @tc TC-LGN01-002-J05 @tc TC-LGN01-002-E01 @story US-LGN01-002 @ac AC-US-LGN01-002-05 @subtask ST-LGN01-002-BE-04 */
   it('TC-LGN01-002-J05 a provider that does not answer gives the failed state with a reference', async () => {
     const r = await roundTrip('fail');
     expect(r.result.ok).toBe(false);
@@ -92,7 +92,7 @@ describe('System signs a user in with single sign-on (US-LGN01-002)', () => {
     }
   });
 
-  /** @tc TC-LGN01-002-J06 @story US-LGN01-002 @ac AC-US-LGN01-002-06 @subtask ST-LGN01-002-BE-04 */
+  /** @tc TC-LGN01-002-J06 @tc TC-LGN01-002-E02 @story US-LGN01-002 @ac AC-US-LGN01-002-06 @subtask ST-LGN01-002-BE-04 */
   it('TC-LGN01-002-J06 a person with no active AMS user gets the no-account state', async () => {
     const a = await roundTrip('noaccount');
     const b = await roundTrip('ok-10002', makeCredentials({ authType: 'SSO', passwordHash: null, status: 'INACTIVE' }));
@@ -102,7 +102,7 @@ describe('System signs a user in with single sign-on (US-LGN01-002)', () => {
     }
   });
 
-  /** @tc TC-LGN01-002-J07 @story US-LGN01-002 @ac AC-US-LGN01-002-07 @subtask ST-LGN01-002-BE-04 */
+  /** @tc TC-LGN01-002-J07 @tc TC-LGN01-002-E03 @story US-LGN01-002 @ac AC-US-LGN01-002-07 @subtask ST-LGN01-002-BE-04 */
   it('TC-LGN01-002-J07 a user who stops at the provider gets the cancelled state', async () => {
     const r = await roundTrip('cancel');
     expect(r.result.ok).toBe(false);

@@ -69,7 +69,7 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     expect(result).toMatchObject({ context: { companyCode: 'IPL', financialYear: YEAR }, accessToken: 'new-token', expiresIn: 900, workspace: 'INITIATOR' });
   });
 
-  /** @tc TC-LGN03-002-J02 @story US-LGN03-002 @ac AC-US-LGN03-002-02 @subtask ST-LGN03-002-BE-03 In plain words: a user who chose one company and then another moves to the second; the session holds one company only. */
+  /** @tc TC-LGN03-002-J02 @tc TC-LGN03-002-E04 @story US-LGN03-002 @ac AC-US-LGN03-002-02 @subtask ST-LGN03-002-BE-03 In plain words: a user who chose one company and then another moves to the second; the session holds one company only. */
   it('TC-LGN03-002-J02 choosing another company moves the session to it', async () => {
     const { service, context } = await make({ IPL: [grant('INITIATOR')], IPLFB: [grant('AUDITOR')] });
     await service.select({ companyCode: 'IPL', financialYear: YEAR }, user);
@@ -111,7 +111,7 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     }
   });
 
-  /** @tc TC-LGN03-002-J06 @story US-LGN03-002 @ac AC-US-LGN03-002-06 @subtask ST-LGN03-002-BE-03 In plain words: an initiator only gets the Initiator Dashboard; an initiator who is also a processor gets the Inbox. */
+  /** @tc TC-LGN03-002-J06 @tc TC-LGN03-002-E02 @story US-LGN03-002 @ac AC-US-LGN03-002-06 @subtask ST-LGN03-002-BE-03 In plain words: an initiator only gets the Initiator Dashboard; an initiator who is also a processor gets the Inbox. */
   it('TC-LGN03-002-J06 an initiator gets the Initiator Dashboard, an initiator who is also a processor gets the Inbox', async () => {
     const only = await make({ IPL: [grant('INITIATOR')] });
     expect((await only.service.select({ companyCode: 'IPL', financialYear: YEAR }, user)).landing).toEqual({ role: 'INITIATOR', route: '/landing/initiator' });

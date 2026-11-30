@@ -62,7 +62,7 @@ test.describe('Workflow UF-02: reset a password and change a temporary password'
     await shot(page, 'TC-LGN02-009-E01_check-your-email');
   });
 
-  /** @tc TC-LGN02-009-E02 @story US-LGN02-009 @ac AC-US-LGN02-009-02 @subtask ST-LGN02-009-IN-02 */
+  /** @tc TC-LGN02-009-E02 @tc TC-LGN02-009-J01 @story US-LGN02-009 @ac AC-US-LGN02-009-02 @subtask ST-LGN02-009-IN-02 */
   test('TC-LGN02-009-E02 the link from the e-mail sets a new password that works, and the link cannot be used again', async ({
     page,
   }) => {

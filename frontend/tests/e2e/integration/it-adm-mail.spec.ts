@@ -67,7 +67,7 @@ test.describe('QA engineer verifies the Administrator one-time password e-mail g
       execSync(`${DB} "${sql}"`);
   });
 
-  /** @tc TC-LGN02-010-E01 @story US-LGN02-010 @ac AC-US-LGN02-010-01 @subtask ST-LGN02-010-IN-02 */
+  /** @tc TC-LGN02-010-E01 @tc TC-LGN02-010-J01 @story US-LGN02-010 @ac AC-US-LGN02-010-01 @subtask ST-LGN02-010-IN-02 */
   test('TC-LGN02-010-E01 the Administrator adds a local user, User Management says the e-mail was sent, the mail trap holds it and the password in it signs in', async ({
     page,
     browser,

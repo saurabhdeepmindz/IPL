@@ -46,7 +46,7 @@ describe('User sees that the session has ended (US-LGN04-005)', () => {
     expect(screen.getByTestId('session-ended')).toHaveTextContent('45 minutes');
   });
 
-  /** @tc TC-LGN04-005-J03 @story US-LGN04-005 @ac AC-US-LGN04-005-03 @subtask ST-LGN04-005-FE-01 In plain words: the handler clears the token and the session and goes to /session-ended, but not when the user was not signed in and not when already on that page. */
+  /** @tc TC-LGN04-005-J03 @tc TC-LGN04-005-E03 @story US-LGN04-005 @ac AC-US-LGN04-005-03 @subtask ST-LGN04-005-FE-01 In plain words: the handler clears the token and the session and goes to /session-ended, but not when the user was not signed in and not when already on that page. */
   it('TC-LGN04-005-J03 onSessionEnded clears the session and goes to the page once', () => {
     const go = vi.fn();
     setAccessToken('tok');

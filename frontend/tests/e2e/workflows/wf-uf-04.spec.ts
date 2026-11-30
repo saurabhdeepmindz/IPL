@@ -39,7 +39,7 @@ async function signedInUser(page: Page): Promise<string> {
 test.describe('WF-UF-04 Session time-out and sign-out (US-LGN04-007)', () => {
   test.afterAll(() => removeMadeUsers());
 
-  /** @tc TC-LGN04-007-E02 @story US-LGN04-007 @ac AC-US-LGN04-007-02 @subtask ST-LGN04-007-IN-02 */
+  /** @tc TC-LGN04-007-E02 @tc TC-LGN04-007-J01 @story US-LGN04-007 @ac AC-US-LGN04-007-02 @subtask ST-LGN04-007-IN-02 */
   test('TC-LGN04-007-E02 warning, stay, time-out, sign in again, sign out', async ({ page }) => {
     const code = await signedInUser(page);
     // 1. five minutes before the end: the warning; Stay signed in

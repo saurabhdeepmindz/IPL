@@ -20,7 +20,7 @@
 import { SessionRevocationService } from './session-revocation.service';
 
 describe('System ends every session of a user on deactivation (US-LGN04-003)', () => {
-  /** @tc TC-LGN04-003-J01 @story US-LGN04-003 @ac AC-US-LGN04-003-01 @subtask ST-LGN04-003-BE-03 In plain words: endSessions ends all the sessions of the user with the reason FORCED. */
+  /** @tc TC-LGN04-003-J01 @tc TC-LGN04-003-E02 @story US-LGN04-003 @ac AC-US-LGN04-003-01 @subtask ST-LGN04-003-BE-03 In plain words: endSessions ends all the sessions of the user with the reason FORCED. */
   it('TC-LGN04-003-J01 endSessions ends every session of the user as FORCED', async () => {
     const ender = { endAllOf: jest.fn(async () => 2) };
     await new SessionRevocationService(ender as never).endSessions('user-a');

@@ -43,7 +43,7 @@ describe('User sets a new password from the link (US-LGN02-007)', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  /** @tc TC-LGN02-007-J01 @story US-LGN02-007 @ac AC-US-LGN02-007-01 @subtask ST-LGN02-007-FE-01 */
+  /** @tc TC-LGN02-007-J01 @tc TC-LGN02-007-V02 @tc TC-LGN02-007-V01 @story US-LGN02-007 @ac AC-US-LGN02-007-01 @subtask ST-LGN02-007-FE-01 */
   it('TC-LGN02-007-J01 each rule is shown as met or not, and the form is valid only when all five are met and both fields are equal', () => {
     expect(evaluateRules('')).toHaveLength(5);
     expect(met('')).toEqual([]);

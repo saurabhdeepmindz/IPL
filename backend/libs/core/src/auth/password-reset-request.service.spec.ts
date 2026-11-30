@@ -38,7 +38,7 @@ function build(over: Partial<typeof user> = {}) {
 const ask = (svc: PasswordResetRequestService, code = '10002', email = 'a.kumar@ipl.example', address = '1.1.1.1') => svc.request({ employeeCode: code, email }, address);
 
 describe('System accepts a reset request and sends the reset e-mail (US-LGN02-001)', () => {
-  /** @tc TC-LGN02-001-J01 @story US-LGN02-001 @ac AC-US-LGN02-001-01 @subtask ST-LGN02-001-BE-04 */
+  /** @tc TC-LGN02-001-J01 @tc TC-LGN02-001-E01 @story US-LGN02-001 @ac AC-US-LGN02-001-01 @subtask ST-LGN02-001-BE-04 */
   it('TC-LGN02-001-J01 gives the same answer whether or not the pair matched', async () => {
     const hit = build();
     const miss = build();
@@ -63,7 +63,7 @@ describe('System accepts a reset request and sends the reset e-mail (US-LGN02-00
     expect(tokens.rows[0].tokenHash).toHaveLength(64);
   });
 
-  /** @tc TC-LGN02-001-J03 @story US-LGN02-001 @ac AC-US-LGN02-001-03 @subtask ST-LGN02-001-BE-04 */
+  /** @tc TC-LGN02-001-J03 @tc TC-LGN02-001-E02 @story US-LGN02-001 @ac AC-US-LGN02-001-03 @subtask ST-LGN02-001-BE-04 */
   it('TC-LGN02-001-J03 a second request within 60 seconds sends nothing and carries the time left', async () => {
     const { svc, mail } = build();
     await ask(svc);
