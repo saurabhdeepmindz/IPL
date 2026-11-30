@@ -13,10 +13,10 @@
  *
  * @story          US-LGN02-008
  * @subtask        ST-LGN02-008-FE-02
- * @lld            LLD-EPIC-LGN-02 v0.5 §6.5
- * @lld-file       docs/modules/LGN/lld/EPIC-LGN-02/LLD-EPIC-LGN-02-Passwords-v0.5.md
+ * @lld            LLD-EPIC-LGN-02 v0.6 §6.5
+ * @lld-file       docs/modules/LGN/lld/EPIC-LGN-02/LLD-EPIC-LGN-02-Passwords-v0.6.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-02/pseudo-code/src/features/auth/components/ChangeTemporaryPasswordPage.tsx
- * @lld-synced     v0.5
+ * @lld-synced     v0.6
  * @status         built
  */
 
@@ -71,7 +71,7 @@ function ChangeForm() {
   const wrong = save.error?.code === 'INVALID_CREDENTIALS' || save.error?.code === 'ACCOUNT_LOCKED';
   const refused = refusedText(save.error);
   return (
-    <form
+    <form method="post"
       onSubmit={handleSubmit((v) =>
         save.mutate({ temporaryPassword: v.temporaryPassword, newPassword: v.newPassword }),
       )}
@@ -157,7 +157,7 @@ function ChangeForm() {
  * @screen    LGN-08
  * @contract  API-PWD-04
  * @ac        AC-US-LGN02-008-01, AC-US-LGN02-008-02, AC-US-LGN02-008-03
- * @lld       LLD-EPIC-LGN-02 v0.5 §6.5
+ * @lld       LLD-EPIC-LGN-02 v0.6 §6.5
  */
 export function ChangeTemporaryPasswordPage() {
   const { data } = usePublicConfig();

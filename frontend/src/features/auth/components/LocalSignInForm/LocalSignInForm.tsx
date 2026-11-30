@@ -13,10 +13,10 @@
  *
  * @story          US-LGN01-005
  * @subtask        ST-LGN01-005-FE-01
- * @lld            LLD-EPIC-LGN-01 v0.5 §6.4
- * @lld-file       docs/modules/LGN/lld/EPIC-LGN-01/LLD-EPIC-LGN-01-Sign-in-v0.5.md
+ * @lld            LLD-EPIC-LGN-01 v0.6 §6.4
+ * @lld-file       docs/modules/LGN/lld/EPIC-LGN-01/LLD-EPIC-LGN-01-Sign-in-v0.6.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-01/pseudo-code/src/features/auth/components/LocalSignInForm.tsx
- * @lld-synced     v0.5
+ * @lld-synced     v0.6
  * @hf             LGN-01
  * @status         built
  */
@@ -78,7 +78,7 @@ export function LocalSignInForm(props: { onError: (e: ApiError) => void; onAttem
   });
   const password = register('password');
   return (
-    <form onSubmit={submit} noValidate data-testid="local-sign-in-form" aria-label="Sign in with your AMS password">
+    <form method="post" onSubmit={submit} noValidate data-testid="local-sign-in-form" aria-label="Sign in with your AMS password">
       <div className={hf('field', errors.employeeCode && 'invalid')}>
         <label htmlFor="code">
           Employee code<span className={hf('req')}>*</span>
