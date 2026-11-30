@@ -139,7 +139,7 @@ describe('CompanySelectionService.select (US-LGN03-002)', () => {
     expect(audit.recordChange).toHaveBeenNthCalledWith(2, expect.objectContaining({ before: { companyCode: 'IPL', financialYear: YEAR }, after: { companyCode: 'IPLFB', financialYear: YEAR } }));
   });
 
-  /** @story US-LGN03-002 @ac AC-US-LGN03-002-05 @subtask ST-LGN03-002-BE-03 In plain words: supporting test. The order is the setting `landing.order`; a changed setting changes the landing without code. */
+  /** @tc TC-LGN03-002-E03 @story US-LGN03-002 @ac AC-US-LGN03-002-05 @subtask ST-LGN03-002-BE-03 In plain words: supporting test. The order is the setting `landing.order`; a changed setting changes the landing without code. */
   it('follows the landing order setting', async () => {
     const roles = { listByUser: jest.fn(async () => [grant('ADMINISTRATOR'), grant('FINANCE')]) };
     const module = await Test.createTestingModule({
