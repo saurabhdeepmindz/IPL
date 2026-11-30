@@ -1,0 +1,12 @@
+{
+  "note": "Employee codes are reserved by purpose so that test data never collides with test assumptions (PA-09, DEF-ENV-001). A test that needs a code AMS does not know uses the 'unknown' or 'ghost' range; demo accounts use only the 'demo' range; the random drawers keep to their own range.",
+  "ranges": {
+    "seeded": {"from": 10000, "to": 19999, "use": "the seeded Administrator (10001) and the codes the journeys and tests name on purpose"},
+    "journeys": {"from": 56000, "to": 59999, "use": "users made by the browser journeys"},
+    "demo": {"from": 60000, "to": 60099, "use": "the named demo accounts of datasets.json"},
+    "unknown": {"from": 70000, "to": 70099, "use": "codes that tests treat as not known to AMS (never create a user with one)"},
+    "random-login": {"from": 80000, "to": 89999, "use": "users made by the login tests (conftest local_user)"},
+    "random-admin": {"from": 90000, "to": 99998, "use": "users made by the admin tests (conftest made)"},
+    "ghost": {"from": 99999, "to": 99999, "use": "the one code that never exists"}
+  }
+}

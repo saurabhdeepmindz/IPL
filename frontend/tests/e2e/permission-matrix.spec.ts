@@ -18,6 +18,7 @@
  * @status         built
  */
 
+import { withinBudget } from './helpers/budget';
 import { expect, test, type Page } from '@playwright/test';
 
 const SHOTS = process.env.E2E_SHOTS ?? 'test-results/e2e-shots';
@@ -53,15 +54,15 @@ test.describe('Permission matrix journeys (story 015)', () => {
    */
   test('E01 opens with roles across and groups down', async ({ page }) => {
     await signIn(page);
-    let ms = await openMatrix(page);
-    if (ms >= 3000) {
-      // DEF-TST-001: the 3 second budget stays; a single slow moment while the whole suite runs is measured again, and both must be over to fail
-      await page.getByTestId('layout-menu').getByRole('link', { name: 'User Management' }).click();
-      await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible();
-      ms = Math.min(ms, await openMatrix(page));
-    }
-    test.info().annotations.push({ type: 'page-load-ms', description: String(ms) });
-    expect(ms).toBeLessThan(3000);
+    await withinBudget(
+      () => openMatrix(page),
+      3000,
+      async () => {
+        // DEF-TST-001: the 3 second budget stays; a single slow moment is measured again from another page
+        await page.getByTestId('layout-menu').getByRole('link', { name: 'User Management' }).click();
+        await expect(page.getByRole('heading', { name: 'User Management' })).toBeVisible();
+      },
+    );
     await expect(page.getByText('Same roles in every company')).toBeVisible();
     await expect(matrix(page).getByRole('columnheader', { name: /Initiator/ })).toContainText(/\d+ users?/);
     await expect(matrix(page).getByRole('columnheader', { name: /Administrator/ })).toBeVisible();
