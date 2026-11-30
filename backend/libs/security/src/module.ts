@@ -20,6 +20,7 @@
 
 import { Module } from '@nestjs/common';
 import { RateLimiterService } from './rate-limit/rate-limiter.service';
+import { CspReportService } from './csp/csp-report.service';
 
 /**
  * RateLimitModule.
@@ -32,6 +33,6 @@ import { RateLimiterService } from './rate-limit/rate-limiter.service';
    *   workflows: UF-01
    *   lld:       LLD-EPIC-LGN-01 v0.5 section 6.0
  */
-@Module({ providers: [RateLimiterService], exports: [RateLimiterService] })
+@Module({ providers: [RateLimiterService, CspReportService], exports: [RateLimiterService, CspReportService] })
 export class RateLimitModule {
 }

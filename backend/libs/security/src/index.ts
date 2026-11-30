@@ -26,3 +26,4 @@ export * from './http/security-headers.middleware';
 export * from './http/cors-options';
 export * from './http/secure-bootstrap';
 export * from './outbound/outbound-call.client';
+export * from './csp/csp-report.service';

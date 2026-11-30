@@ -18,6 +18,8 @@
 PUBLIC: set[tuple[str, str, str]] = {
     # ams-apis: the health check, and the development routes that exist only in the development and test environments
     ("ams-apis", "GET", "/health"),
+    # the page-policy notes of the browsers (US-SEC01-018): browsers cannot send a sign-in; the route is limited by size, shape and address
+    ("ams-apis", "POST", "/csp-report"),
     ("ams-apis", "POST", "/dev/sign-in"),
     ("ams-apis", "GET", "/dev/whoami"),
     ("ams-apis", "GET", "/dev/probe/open"),
