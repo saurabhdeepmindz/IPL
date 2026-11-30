@@ -17,7 +17,7 @@
  * @status     built
  */
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { compareScreen, HF_ROOT, type UxScreen } from './ux-compare';
+import { compareScreen, HF_ROOT, type UxScreen, settled } from './ux-compare';
 
 const BASE = 'http://localhost:3001';
 const MONTHS: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -47,7 +47,7 @@ async function readHfUsers(context: BrowserContext) {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   await p.goto(`file:///${HF_ROOT.replace(/\\/g, '/')}/02-Admin/HF-ADM-01-user-management.html`);
-  await p.waitForTimeout(600);
+  await settled(p); // DEF-TST-002: wait for the page to settle, not for a fixed time
   const data = await p.evaluate(() => {
     const t = (e: Element | null | undefined) => (e?.textContent ?? '').trim();
     const rows = [...document.querySelectorAll('#uBody tr')].map((tr) => {
@@ -100,7 +100,7 @@ async function mockRolesApi(page: Page, context: BrowserContext) {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   await p.goto(`file:///${HF_ROOT.replace(/\\/g, '/')}/02-Admin/HF-ADM-02-role-management.html`);
-  await p.waitForTimeout(600);
+  await settled(p); // DEF-TST-002: wait for the page to settle, not for a fixed time
   const hfRoles = await p.evaluate(() => {
     const t = (e: Element | null | undefined) => (e?.textContent ?? '').trim();
     return [...document.querySelectorAll('#rBody tr')].map((tr) => {
@@ -127,7 +127,7 @@ async function mockRoleFormApi(page: Page, context: BrowserContext) {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   await p.goto(`file:///${HF_ROOT.replace(/\\/g, '/')}/02-Admin/HF-ADM-02-role-management.html#new`);
-  await p.waitForTimeout(600);
+  await settled(p); // DEF-TST-002: wait for the page to settle, not for a fixed time
   const mods = await p.evaluate(() => {
     const t = (e: Element | null | undefined) => (e?.textContent ?? '').trim();
     return [...document.querySelectorAll('#permBox .perm-mod')].map((m) => ({
@@ -149,7 +149,7 @@ async function mockRoleViewApi(page: Page, context: BrowserContext) {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   await p.goto(`file:///${HF_ROOT.replace(/\\/g, '/')}/02-Admin/HF-ADM-02-role-management.html#view/processor`);
-  await p.waitForTimeout(600);
+  await settled(p); // DEF-TST-002: wait for the page to settle, not for a fixed time
   const v = await p.evaluate(() => {
     const t = (e: Element | null | undefined) => (e?.textContent ?? '').trim();
     return {
@@ -178,7 +178,7 @@ async function mockMatrixApi(page: Page, context: BrowserContext) {
   const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   await p.goto(`file:///${HF_ROOT.replace(/\\/g, '/')}/02-Admin/HF-ADM-03-permission-management.html`);
-  await p.waitForTimeout(600);
+  await settled(p); // DEF-TST-002: wait for the page to settle, not for a fixed time
   const d = await p.evaluate(() => {
     const t = (e: Element | null | undefined) => (e?.textContent ?? '').trim();
     const roles = [...document.querySelectorAll('#mxh th.rc')].map((th) => ({ name: t(th.querySelector('a')), note: t(th.querySelector('small')), sys: th.classList.contains('lockcol') }));
