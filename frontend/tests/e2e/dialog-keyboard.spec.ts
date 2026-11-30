@@ -38,14 +38,15 @@ async function signIn(page: Page) {
 }
 
 const bearer = async (request: APIRequestContext) => ({ Authorization: `Bearer ${(await (await request.post(`${API}/dev/sign-in`, { data: { employeeCode: '10001', companyCode: 'IPL' } })).json()).data.accessToken as string}` });
-const list = async (request: APIRequestContext, path: string) => (await (await request.get(`${API}${path}`, { headers: await bearer(request) })).json()).data as { items: { id: string; name?: string; isHighest?: boolean }[] };
+const list = async (request: APIRequestContext, path: string) => (await (await request.get(`${API}${path}`, { headers: await bearer(request) })).json()).data as { items: { id: string; roleId?: string; name?: string; isHighest?: boolean }[] };
 
 async function makeUser(request: APIRequestContext, code: string) {
   const dept = (await list(request, '/masters/departments')).items[0];
   const desig = (await list(request, '/masters/designations')).items.find((d) => !d.isHighest)!;
+  const initiator = (await list(request, '/roles')).items.find((r) => r.name === 'Initiator')!;
   const res = await request.post(`${API}/users`, {
     headers: { ...(await bearer(request)), 'Idempotency-Key': `dlgkb-${code}` },
-    data: { employeeCode: code, fullName: `E2E Keys ${code}`, email: `keys${code}@example.invalid`, departmentId: dept.id, designationId: desig.id, reportingManagerCode: '10001', signIn: 'SSO', companies: [] },
+    data: { employeeCode: code, fullName: `E2E Keys ${code}`, email: `keys${code}@example.invalid`, departmentId: dept.id, designationId: desig.id, reportingManagerCode: '10001', signIn: 'SSO', companies: [{ companyCode: 'IPL', roleIds: [initiator.roleId], validFrom: '2026-01-01' }] },
   });
   expect(res.status()).toBe(201);
 }
@@ -97,7 +98,6 @@ test.describe('Dialogs of the Administration screens can be used with the keyboa
 
   /** @tc TC-ADM01-008-K05 @story US-ADM01-008 @ac AC-US008-01 @subtask ST-ADM01-008-FE-03 */
   test('K05 the Unlock confirm dialog: first focus inside, Tab and Shift+Tab stay inside, Escape closes', async ({ page, request }) => {
-    test.fail(true, 'DEF-ADM-003: the shared dialog does not keep Tab inside and loses the focus on close');
     await openRowMenu(page, request, 'Unlock');
     await shot(page, 'unlock-open');
     await expectKeysStayInside(page);
@@ -106,7 +106,6 @@ test.describe('Dialogs of the Administration screens can be used with the keyboa
 
   /** @tc TC-ADM01-008-K06 @story US-ADM01-008 @ac AC-US008-01 @subtask ST-ADM01-008-FE-03 */
   test('K06 the Deactivate dialog (with a reason): first focus inside, Tab and Shift+Tab stay inside, Escape closes', async ({ page, request }) => {
-    test.fail(true, 'DEF-ADM-003: the shared dialog does not keep Tab inside and loses the focus on close');
     await openRowMenu(page, request, 'Deactivate');
     await shot(page, 'deactivate-open');
     await expectKeysStayInside(page);
@@ -115,7 +114,6 @@ test.describe('Dialogs of the Administration screens can be used with the keyboa
 
   /** @tc TC-ADM01-013-K07 @story US-ADM01-013 @ac AC-US013-01 @subtask ST-ADM01-013-FE-03 */
   test('K07 the Assign users dialog: first focus inside, Tab and Shift+Tab stay inside, Escape closes', async ({ page, request }) => {
-    test.fail(true, 'DEF-ADM-003: the shared dialog does not keep Tab inside and loses the focus on close');
     const name = `E2E ${stamp} keys`;
     await request.post(`${API}/roles`, { headers: await bearer(request), data: { name, description: 'Role for the keyboard journey', status: 'ACTIVE', reason: 'Set-up of the journey' } });
     await signIn(page);

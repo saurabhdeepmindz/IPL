@@ -19,6 +19,7 @@
  */
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useFocusTrap } from '@/lib/useFocusTrap';
 import { hf } from './hf';
 import { HfIcon } from './HfIcon';
 
@@ -47,6 +48,7 @@ interface HfModalProps {
 export function HfModal({ open, title, onClose, children, footer, subtitle, drawer = false, wide = false, closeOnBackdrop = false }: HfModalProps) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box, open); // DEF-ADM-003: Tab stays inside, the focus goes back to the opener; declared first so the opener is noted before the first field takes the focus
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();

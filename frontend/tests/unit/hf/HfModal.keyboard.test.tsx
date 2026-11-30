@@ -46,9 +46,8 @@ describe.each(['centred', 'wide', 'drawer'] as const)('Keyboard use of the %s di
     expect(screen.getByTestId('field')).toHaveFocus();
   });
 
-  /** @defect DEF-ADM-003 (expected failure until it is fixed) */
   /** @tc TC-ADM01-008-K02 @story US-ADM01-008 @ac AC-US008-01 @subtask ST-ADM01-008-FE-02 */
-  it.fails(`K02 ${variant}: Tab and Shift+Tab never leave the dialog`, async () => {
+  it(`K02 ${variant}: Tab and Shift+Tab never leave the dialog`, async () => {
     const user = userEvent.setup();
     render(<Host variant={variant} />);
     await user.click(screen.getByTestId('opener'));
@@ -71,9 +70,8 @@ describe.each(['centred', 'wide', 'drawer'] as const)('Keyboard use of the %s di
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  /** @defect DEF-ADM-003 (expected failure until it is fixed) */
   /** @tc TC-ADM01-008-K04 @story US-ADM01-008 @ac AC-US008-01 @subtask ST-ADM01-008-FE-02 */
-  it.fails(`K04 ${variant}: when it closes the focus goes back to the control that opened it`, async () => {
+  it(`K04 ${variant}: when it closes the focus goes back to the control that opened it`, async () => {
     const user = userEvent.setup();
     render(<Host variant={variant} />);
     await user.click(screen.getByTestId('opener'));
