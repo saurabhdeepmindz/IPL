@@ -124,4 +124,12 @@ describe('System sends e-mail through the configured transport (US-LGN02-005)', 
     expect(found.items).toHaveLength(1);
     expect(found.items[0].Raw.Data).toContain('set-password?token=abc');
   });
+
+  /** @tc TC-LGN02-005-E04 @story US-LGN02-005 @ac AC-US-LGN02-005-01 @subtask ST-LGN02-005-BE-04 */
+  it('E04 a message with no recipient or a bad address is refused before it is queued', async () => {
+    const { queue, mailman } = build();
+    await expect(mailman.send('', 'reset-link', { link: 'https://x/y' })).rejects.toThrow('The recipient address is not valid');
+    await expect(mailman.send('no-at-sign', 'reset-link', { link: 'https://x/y' })).rejects.toThrow('The recipient address is not valid');
+    expect(queue.jobs).toHaveLength(0);
+  });
 });

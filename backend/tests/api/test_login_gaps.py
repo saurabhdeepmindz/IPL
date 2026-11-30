@@ -143,3 +143,19 @@ def test_user_who_gets_access_while_on_the_no_access_page_is_let_in(local_user, 
         assert [c["code"] for c in after.json()["data"]["companies"]] == ["IPL"], after.text
     finally:
         db.run("DELETE FROM user_company_roles WHERE user_id = CAST(:u AS uuid)", u=user_id)
+
+
+def test_policy_failure_keeps_the_link_valid(local_user, db):
+    """
+    @tc TC-LGN02-002-E02
+    @story US-LGN02-002
+    @ac AC-US-LGN02-002-01
+    @subtask ST-LGN02-002-BE-04
+    In plain words: a new password that breaks the policy is refused with 422 and the rules that failed; the link is not used up, so the same link works with a good password.
+    """
+    user_id, _ = local_user()
+    token = make_reset_token(db, user_id)
+    bad = _reset(token, "short")
+    assert bad.status_code == 422, bad.text
+    assert requests.get(f"{AUTH}/password/reset/{token}", timeout=10).status_code == 200
+    assert _reset(token, "Newpass1!").status_code == 200

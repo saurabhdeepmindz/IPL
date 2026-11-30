@@ -83,4 +83,17 @@ describe('Login gaps (second test-case review)', () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith('/signed-out'));
     expect(useSessionStore.getState().status).not.toBe('signedIn');
   });
+  /** @tc TC-LGN01-005-E07 @story US-LGN01-005 @ac AC-US-LGN01-005-01 @subtask ST-LGN01-005-FE-01 */
+  it('E07 coming back to the sign-in page shows an empty password, and the field is masked', async () => {
+    vi.spyOn(authHttp, 'get').mockResolvedValue({ data: { data: { ssoAvailable: false, idpMode: 'saml', helpdesk: { phone: '1', email: 'it@ipl.example', hours: 'x', placeholder: false } } } });
+    const user = userEvent.setup();
+    const first = wrapper(<SignInPage />);
+    const field = await screen.findByTestId('password');
+    expect(field).toHaveAttribute('type', 'password');
+    await user.type(field, 'secret-pass');
+    expect(field).toHaveValue('secret-pass');
+    first.unmount();
+    wrapper(<SignInPage />);
+    expect(await screen.findByTestId('password')).toHaveValue('');
+  });
 });
