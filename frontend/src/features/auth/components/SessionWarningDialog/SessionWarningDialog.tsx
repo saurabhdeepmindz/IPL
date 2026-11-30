@@ -21,7 +21,9 @@
  */
 'use client';
 
+import { useRef } from 'react';
 import { hf } from '@/hf/hf';
+import { useFocusTrap } from '@/lib/useFocusTrap';
 
 /** mm:ss of a number of seconds. */
 const clock = (s: number): string => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -48,10 +50,12 @@ const clock = (s: number): string => `${String(Math.floor(s / 60)).padStart(2, '
  */
 export function SessionWarningDialog(props: { secondsLeft: number; totalSeconds: number; quietMinutes?: number; onStay: () => void; onSignOut: () => void }) {
   const { secondsLeft, totalSeconds, quietMinutes = 25, onStay, onSignOut } = props;
+  const box = useRef<HTMLDivElement>(null);
+  useFocusTrap(box);
   const percent = Math.max(0, Math.min(100, Math.round((secondsLeft / Math.max(totalSeconds, 1)) * 100)));
   return (
     <div className="hf-scope">
-      <div className={hf('scrim open')} role="alertdialog" aria-modal="true" aria-labelledby="session-warning-title" data-testid="session-warning">
+      <div ref={box} tabIndex={-1} className={hf('scrim open')} role="alertdialog" aria-modal="true" aria-labelledby="session-warning-title" data-testid="session-warning">
         <div className={hf('modal')}>
           <div className={hf('modal-head')}>
             <h2 id="session-warning-title">Are you still there?</h2>

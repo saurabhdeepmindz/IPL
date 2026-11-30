@@ -96,6 +96,7 @@ export function UserRowMenu({ user, place, onResult, onDeactivated }: UserRowMen
 
   const choose = (item: Item) => {
     setOpen(false);
+    button.current?.focus(); // DEF-ADM-003: the menu item goes away, so the dialog gives the focus back to the Actions button
     if (item.key === 'deactivate') setDeactivating(true);
     else setAsking(item.key);
   };
