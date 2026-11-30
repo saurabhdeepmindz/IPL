@@ -54,9 +54,23 @@ const NO_MOTION = '*,*::before,*::after{animation:none!important;transition:none
 /** Parts of the HF pages that belong to the mock-up and not to the product. */
 const HF_ONLY = '.proto,.demo,#toasts,.toast-stack{display:none!important}';
 
-async function settle(page: Page): Promise<void> {
+/**
+ * settled.
+ *
+ * In plain words: waits until the page has stopped changing: fonts ready, no network call on its way, and the page height the same in two reads 100 ms apart (at most about 2 seconds). A measurement or a picture is taken only after this (DEF-TST-002: a fixed wait of 250 ms was too short when the machine was busy).
+ *
+ * @param page The page to wait for
+ */
+export async function settled(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(250);
+  await page.waitForLoadState('networkidle').catch(() => undefined);
+  let last = -1;
+  for (let i = 0; i < 20; i += 1) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (height === last) return;
+    last = height;
+    await page.waitForTimeout(100);
+  }
 }
 
 async function paintMasks(page: Page, masks: string[] | undefined): Promise<void> {
@@ -76,7 +90,7 @@ async function shootHf(browser: Browser, s: UxScreen, fixedTime: Date): Promise<
   await page.goto(url);
   await page.addStyleTag({ content: NO_MOTION + HF_ONLY });
   await s.hf.steps?.(page);
-  await settle(page);
+  await settled(page);
   await paintMasks(page, s.mask);
   const png = await page.screenshot({ fullPage: true });
   await context.close();
@@ -92,7 +106,7 @@ async function shootApp(browser: Browser, baseURL: string, s: UxScreen, fixedTim
   await page.goto(s.app.url);
   await page.addStyleTag({ content: NO_MOTION });
   await s.app.steps?.(page);
-  await settle(page);
+  await settled(page);
   await paintMasks(page, s.mask);
   const png = await page.screenshot({ fullPage: true });
   await context.close();
