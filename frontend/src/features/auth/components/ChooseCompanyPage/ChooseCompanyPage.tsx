@@ -98,7 +98,7 @@ function ChooseForm({ profile }: { profile: MeProfile }) {
   };
   const errorText = missing ? 'Choose a company' : choose.error ? refusedText(refused) : undefined;
   return (
-    <form onSubmit={submit} noValidate aria-label="Choose where to work">
+    <form method="post" onSubmit={submit} noValidate aria-label="Choose where to work">
       <div className={hf('field', errorText && 'invalid')}>
         <label htmlFor="co">
           Company<span className={hf('req')}>*</span>

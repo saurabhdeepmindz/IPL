@@ -13,10 +13,10 @@
  *
  * @story          US-LGN02-006
  * @subtask        ST-LGN02-006-FE-02
- * @lld            LLD-EPIC-LGN-02 v0.5 §6.2
- * @lld-file       docs/modules/LGN/lld/EPIC-LGN-02/LLD-EPIC-LGN-02-Passwords-v0.5.md
+ * @lld            LLD-EPIC-LGN-02 v0.6 §6.2
+ * @lld-file       docs/modules/LGN/lld/EPIC-LGN-02/LLD-EPIC-LGN-02-Passwords-v0.6.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-02/pseudo-code/src/features/auth/components/ForgotPasswordPage.tsx
- * @lld-synced     v0.5
+ * @lld-synced     v0.6
  * @status         built
  */
 
@@ -96,7 +96,7 @@ function RequestView(props: { onSent: (values: Values, wait: number) => void }) 
         </div>
       </div>
       {send.error && <ProblemNote error={send.error} />}
-      <form onSubmit={submit} noValidate aria-label="Ask for a reset link">
+      <form method="post" onSubmit={submit} noValidate aria-label="Ask for a reset link">
         <div className={hf('field', errors.employeeCode && 'invalid')}>
           <label htmlFor="code">
             Employee code<span className={hf('req')}>*</span>
@@ -176,7 +176,7 @@ function SentView(props: { values: Values; wait: number; onResend: () => Promise
  * @screen    LGN-04, LGN-05
  * @contract  API-PWD-01
  * @ac        AC-US-LGN02-006-01, AC-US-LGN02-006-02, AC-US-LGN02-006-03, AC-US-LGN02-006-04, AC-US-LGN02-006-05
- * @lld       LLD-EPIC-LGN-02 v0.5 §6.2
+ * @lld       LLD-EPIC-LGN-02 v0.6 §6.2
  */
 export function ForgotPasswordPage() {
   const { data } = usePublicConfig();

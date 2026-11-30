@@ -69,7 +69,7 @@ export function DevSignInForm() {
   };
 
   return (
-    <form onSubmit={submit} className="mt-4 tw:max-w-sm" data-testid="dev-sign-in">
+    <form method="post" onSubmit={submit} className="mt-4 tw:max-w-sm" data-testid="dev-sign-in">
       <p className="small text-body-secondary">Development sign-in (not available in production).</p>
       <Input label="Employee code" value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} required />
       <Input label="Company" placeholder="IPL" value={companyCode} onChange={(e) => setCompanyCode(e.target.value)} required />
