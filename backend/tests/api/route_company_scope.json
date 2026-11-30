@@ -1,15 +1,46 @@
 {
   "note": "PA-04 (DEF-SEC-002): every route of the access pack that takes an identifier in its path says here how the company limit is tested. 'test' names a test function in tests/api; 'reason' explains why no company limit applies. A new route with an identifier that is not listed fails tests/static/test_route_manifest.py.",
   "routes": {
-    "GET /users/{code}": {"test": "test_record_detail_company_scope"},
-    "PUT /users/{code}": {"test": "test_by_code_routes_company_scope"},
-    "POST /users/{code}/deactivate": {"test": "test_by_code_routes_company_scope"},
-    "POST /users/{code}/unlock": {"test": "test_by_code_routes_company_scope"},
-    "POST /users/{code}/reset-password": {"test": "test_by_code_routes_company_scope"},
-    "POST /users/{code}/one-time-password": {"test": "test_by_code_routes_company_scope"},
-    "GET /roles/{id}": {"reason": "Roles are the same in every company (decision of the design); they carry no company"},
-    "PUT /roles/{id}": {"reason": "Roles are the same in every company"},
-    "POST /roles/{id}/deactivate": {"reason": "Roles are the same in every company"},
-    "POST /roles/{id}/users": {"test": "test_tc_sec01_001_s03", "reason": "The company is a field of the call; the Administrator's company limit is checked there"}
+    "GET /users/{code}": {
+      "test": "test_record_detail_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "PUT /users/{code}": {
+      "test": "test_by_code_routes_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "POST /users/{code}/deactivate": {
+      "test": "test_by_code_routes_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "POST /users/{code}/unlock": {
+      "test": "test_by_code_routes_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "POST /users/{code}/reset-password": {
+      "test": "test_by_code_routes_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "POST /users/{code}/one-time-password": {
+      "test": "test_by_code_routes_company_scope",
+      "pipe": "EmployeeCodePipe"
+    },
+    "GET /roles/{id}": {
+      "reason": "Roles are the same in every company (decision of the design); they carry no company",
+      "pipe": "roleIdPipe"
+    },
+    "PUT /roles/{id}": {
+      "reason": "Roles are the same in every company",
+      "pipe": "roleIdPipe"
+    },
+    "POST /roles/{id}/deactivate": {
+      "reason": "Roles are the same in every company",
+      "pipe": "roleIdPipe"
+    },
+    "POST /roles/{id}/users": {
+      "test": "test_tc_sec01_001_s03",
+      "reason": "The company is a field of the call; the Administrator's company limit is checked there",
+      "pipe": "roleIdPipe"
+    }
   }
 }

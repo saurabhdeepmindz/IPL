@@ -46,3 +46,12 @@ class TestRouteManifest:
             assert entry.get("test") or entry.get("reason"), f"{route} has neither a test nor a reason"
             if entry.get("test"):
                 assert re.search(rf"def {entry['test']}\(", sources), f"{route}: the test {entry['test']} does not exist"
+
+    def test_every_identifier_route_names_its_pipe(self):
+        """@tc TC-SEC01-002-S11 @story US-SEC01-002 @ac AC-SEC-PLT-11 @defect DEF-SEC-005
+        In plain words: each route with an identifier in the path names the pipe that checks it, and that pipe is used in a controller (a path identifier never reaches a service unchecked)."""
+        manifest = json.loads((API / "route_company_scope.json").read_text(encoding="utf-8"))["routes"]
+        controllers = chr(10).join(p.read_text(encoding="utf-8", errors="replace") for p in (API.parents[1] / "apps").rglob("*.controller.ts"))
+        for route, entry in manifest.items():
+            assert entry.get("pipe"), f"{route} does not name the pipe that checks its identifier"
+            assert re.search(rf"@Param\('[A-Za-z]+', {entry['pipe']}\)", controllers), f"{route}: the pipe {entry['pipe']} is not used in a controller"
