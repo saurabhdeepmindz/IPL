@@ -181,10 +181,10 @@ export class UserWriteDatabaseRepository extends UserWriteRepository implements 
     await this.prisma.db.user.updateMany({ where: { id: userId, status: 'LOCKED' }, data: { status: 'ACTIVE' } });
   }
 
-  /** Saves the hash, clears the "must change" flag, the failed attempts and the lock (EPIC-LGN-02). */
-  async setPasswordHash(userId: string, hash: string, _hashType: string): Promise<void> {
+  /** Saves the hash, clears the "must change" flag, and (unless `keepLock`) the failed attempts and the lock (EPIC-LGN-02; DEF-LGN-005). */
+  async setPasswordHash(userId: string, hash: string, _hashType: string, options?: { keepLock?: boolean }): Promise<void> {
     await this.prisma.db.user.update({ where: { id: userId }, data: { passwordHash: hash, mustChangePassword: false } });
-    await this.clearFailures(userId);
+    if (!options?.keepLock) await this.clearFailures(userId);
   }
 
   /** Marks the unused one-time passwords of the user as used (EPIC-LGN-02). */

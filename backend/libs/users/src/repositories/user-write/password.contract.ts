@@ -31,8 +31,8 @@
  *   lld:       LLD-EPIC-LGN-02 v0.5 section 6.0
  */
 export abstract class UserPasswordWrites {
-  /** Saves the hash and the hash method, clears the "must change" flag, the failed attempts and the lock. */
-  abstract setPasswordHash(userId: string, hash: string, hashType: string): Promise<void>;
+  /** Saves the hash and the hash method and clears the "must change" flag; clears the failed attempts and the lock too, unless `keepLock` is set (the password reset sets it, DEF-LGN-005). */
+  abstract setPasswordHash(userId: string, hash: string, hashType: string, options?: { keepLock?: boolean }): Promise<void>;
 
   /** Marks the unused one-time passwords of the user as used. */
   abstract markOneTimePasswordUsed(userId: string): Promise<void>;

@@ -71,4 +71,12 @@ describe('System checks a reset link and sets a new password (US-LGN02-002)', ()
     await tokens.issue('u1', sha('again'));
     await expect(svc.setPassword({ token: 'again', newPassword: 'Newpass1!' })).rejects.toBeInstanceOf(PasswordReusedException);
   });
+
+  /** @tc TC-LGN02-001-E04 @story US-LGN02-001 @ac AC-US-LGN02-001-01 @subtask ST-LGN02-001-BE-04 @defect DEF-LGN-005 */
+  it('E04 a reset stores the password and asks the write to keep the status and the lock', async () => {
+    const { svc, tokens, writes } = build();
+    await tokens.issue('u1', sha('good'));
+    await svc.setPassword({ token: 'good', newPassword: 'Newpass1!' });
+    expect(writes.options).toEqual({ keepLock: true });
+  });
 });

@@ -103,7 +103,7 @@ export class PasswordResetService {
     await this.policy.check(owner.userId, dto.newPassword);
     if (!(await this.tokens.markUsed(sha(dto.token)))) throw new LinkExpiredException();
     const hash = await this.hasher.hash(dto.newPassword);
-    await this.writes.setPasswordHash(owner.userId, hash, 'bcrypt');
+    await this.writes.setPasswordHash(owner.userId, hash, 'bcrypt', { keepLock: true });
     await this.policy.remember(owner.userId, hash);
     await this.sessions.endAll(owner.userId);
     await this.audit.recordChange({ actor: owner.userId, entity: 'PasswordReset', entityKey: owner.userId, after: { event: 'PASSWORD_RESET' }, reason: 'Password reset with a link' });
