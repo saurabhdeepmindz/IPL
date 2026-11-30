@@ -24,7 +24,7 @@ import { useCallback, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { onSessionEnded } from '@/lib/session-ended.handler';
-import { clearAccessToken, clearSessionMarker } from '@/lib/token';
+import { clearAccessToken, clearSessionMarker, markSigningOut } from '@/lib/token';
 import { useSessionStore } from '@/store/session.store';
 import { useIdleTimer } from '../../hooks/useIdleTimer';
 import { useSessionEndedHandler } from '../../hooks/useSessionEndedHandler';
@@ -69,6 +69,7 @@ export function SessionWatcher() {
     () =>
       listen((message) => {
         if (message !== 'signed-out') return;
+        markSigningOut(); // DEF-LGN-002 rule 4: the other tab follows a chosen sign-out the same way
         clearAccessToken();
         clearSessionMarker();
         useSessionStore.getState().signOut();

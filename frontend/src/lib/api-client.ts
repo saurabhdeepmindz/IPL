@@ -16,7 +16,7 @@
 import axios, { type AxiosAdapter, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { env } from '@/lib/env';
 import { toApiError } from '@/lib/errors';
-import { clearAccessToken, getAccessToken, setAccessToken } from '@/lib/token';
+import { clearAccessToken, getAccessToken, isSigningOut, setAccessToken } from '@/lib/token';
 import { useSessionStore } from '@/store/session.store';
 
 /** Path of the refresh route. TBD-ADM01-02: confirmed by the sign-in epic. */
@@ -96,6 +96,8 @@ export function createApiClient(adapter?: AxiosAdapter, refreshUrl: string = REF
       const config = (error as { config?: Retryable }).config;
       if (apiError.status === 403 && apiError.code === 'MUST_CHANGE_PASSWORD') mustChangeHandler?.();
       if (apiError.status !== 401 || !config) throw apiError;
+      // DEF-LGN-002: the user chose to sign out; a late 401 gets no refresh, no retry and no announcement
+      if (isSigningOut()) throw apiError;
       if (config._retried) {
         endSession();
         throw apiError;

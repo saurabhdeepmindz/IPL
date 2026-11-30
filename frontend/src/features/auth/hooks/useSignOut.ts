@@ -13,17 +13,17 @@
  * @story          US-LGN03-004
  * @subtask        ST-LGN03-004-FE-02
  * @screen         LGN-09, LGN-10
- * @lld            LLD-EPIC-LGN-03 v0.4 §6.1 (see section 6.4)
- * @lld-file       docs/modules/LGN/lld/EPIC-LGN-03/LLD-EPIC-LGN-03-Company-year-landing-v0.4.md
+ * @lld            LLD-EPIC-LGN-03 v0.5 §6.1 (see sections 6.4 and 6.4a)
+ * @lld-file       docs/modules/LGN/lld/EPIC-LGN-03/LLD-EPIC-LGN-03-Company-year-landing-v0.5.md
  * @pseudo-source  docs/modules/LGN/lld/EPIC-LGN-03/pseudo-code/src/features/auth/hooks/useSignOut.ts
- * @lld-synced     v0.4
+ * @lld-synced     v0.5
  * @status         built
  */
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { clearAccessToken, clearSessionMarker } from '@/lib/token';
+import { clearAccessToken, clearSessionMarker, markSigningOut } from '@/lib/token';
 import { useSessionStore } from '@/store/session.store';
 import { signOutOnServer } from '../services/session-api.service';
 import { announce } from '../utils/sessionBroadcast';
@@ -39,7 +39,7 @@ import { announce } from '../utils/sessionBroadcast';
  * @workflow  UF-03
  * @screen    LGN-09, LGN-10
  * @ac        AC-US-LGN03-004-01
- * @lld       LLD-EPIC-LGN-03 v0.4 §6.1
+ * @lld       LLD-EPIC-LGN-03 v0.5 §6.1
  * @status    built
  *
  * @returns A function with no arguments
@@ -48,6 +48,7 @@ export function useSignOut(): () => void {
   const router = useRouter();
   const queryClient = useQueryClient();
   return () => {
+    markSigningOut(); // DEF-LGN-002: first, so late calls cannot turn the sign-out into "session ended"
     // the server ends the session (the token is read at once, so it may be cleared next); a failed call still signs out in this browser
     void signOutOnServer().catch(() => undefined);
     clearAccessToken();
