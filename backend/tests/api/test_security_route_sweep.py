@@ -13,12 +13,22 @@
 @owasp          A03 AC-SEC-PLT-11  (SC-A03-01)
 """
 import re
+import subprocess
 
 import pytest
 import requests
 
 from conftest import bearer
 from rbac_routes import ROUTES, UNKNOWN_ROLE, UNKNOWN_USER
+
+@pytest.fixture(autouse=True, scope="module")
+def clean_rate_limits():
+    """The sweep sends many calls as the Administrator (import routes have a rate limit). In plain words: the rate-limit counters are cleared before and after the sweep so that later tests (for example the import limit test) start clean (found in the R34 gate: TC import 429)."""
+    cmd = ["docker", "exec", "backend-redis-1", "sh", "-c", "redis-cli --scan --pattern '*rl:*' | xargs -r redis-cli del"]
+    subprocess.run(cmd, capture_output=True, check=False)
+    yield
+    subprocess.run(cmd, capture_output=True, check=False)
+
 
 HOSTILE = [
     "a\x00b",                      # NUL character (DEF-SEC-001)
