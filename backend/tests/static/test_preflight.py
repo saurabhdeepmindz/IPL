@@ -33,7 +33,7 @@ class TestPreflight:
         """The list of checks covers the environment faults found in R30 and R31: Docker, database, Redis, both APIs, exactly one mail worker, the mail trap, the privileged account, the demo data."""
         pf = _load()
         names = [c.name for c in pf.checks()]
-        for needed in ("docker", "database", "redis", "admin api", "auth api", "mail worker", "mail trap", "administrator account", "demo data"):
+        for needed in ("docker", "database", "redis", "admin api", "auth api", "mail worker", "mail trap", "administrator account", "demo data", "test leftovers"):
             assert needed in names, f"the preflight does not check: {needed}"
 
     def test_exit_code_is_one_when_a_check_is_red(self, capsys):
