@@ -17,7 +17,7 @@ import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'ax
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApiClient, REFRESH_PATH, setSessionEndedHandler } from './api-client';
 import { ApiError } from './errors';
-import { clearAccessToken, getAccessToken, setAccessToken } from './token';
+import { clearAccessToken, getAccessToken, isSigningOut, markSigningOut, setAccessToken } from './token';
 import { useSessionStore } from '@/store/session.store';
 
 type Reply = { status: number; data: unknown };
@@ -124,6 +124,29 @@ describe('ST-ADM01-000-FE-02 API client', () => {
     const api = createApiClient(net.adapter);
     await expect(api.get('/users')).rejects.toBeInstanceOf(ApiError);
     expect(useSessionStore.getState().status).toBe('signedOut');
+  });
+
+  /** @tc TC-LGN04-007-C01 @story US-LGN04-007 @ac AC-US-LGN04-007-02 @defect DEF-LGN-002 */
+  it('while the user signs out a 401 makes no refresh and no announcement (DEF-LGN-002)', async () => {
+    const handler = vi.fn();
+    setSessionEndedHandler(handler);
+    const net = fakeNetwork({ '/me': [unauth], [REFRESH_PATH]: [{ status: 200, data: { data: { accessToken: 't2' } } }] });
+    const api = createApiClient(net.adapter);
+    markSigningOut();
+    await expect(api.get('/me')).rejects.toBeInstanceOf(ApiError);
+    expect(net.calls.filter((c) => c.path === REFRESH_PATH)).toHaveLength(0);
+    expect(handler).not.toHaveBeenCalled();
+    setSessionEndedHandler(null);
+  });
+
+  /** @tc TC-LGN04-007-C02 @story US-LGN04-007 @ac AC-US-LGN04-007-02 @defect DEF-LGN-002 */
+  it('a new sign-in clears the signing-out mark, so the next 401 refreshes as before (DEF-LGN-002)', async () => {
+    markSigningOut();
+    setAccessToken('t1');
+    expect(isSigningOut()).toBe(false);
+    const net = fakeNetwork({ '/me': [unauth, { status: 200, data: { data: {} } }], [REFRESH_PATH]: [{ status: 200, data: { data: { accessToken: 't2' } } }] });
+    await createApiClient(net.adapter).get('/me');
+    expect(net.calls.filter((c) => c.path === REFRESH_PATH)).toHaveLength(1);
   });
 
   it('nothing is written to localStorage or sessionStorage', async () => {

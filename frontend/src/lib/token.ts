@@ -15,6 +15,8 @@
  */
 
 let accessToken: string | null = null;
+/** True from the user's own sign-out click until the next sign-in (DEF-LGN-002). */
+let signingOut = false;
 
 /**
  * Read the access token.
@@ -36,6 +38,7 @@ export function getAccessToken(): string | null {
  */
 export function setAccessToken(token: string): void {
   accessToken = token;
+  signingOut = false;
 }
 
 /**
@@ -54,4 +57,26 @@ export function clearAccessToken(): void {
  */
 export function clearSessionMarker(): void {
   if (typeof document !== 'undefined') document.cookie = 'ams_session=; Max-Age=0; Path=/';
+}
+
+/**
+ * Note that the user chose to sign out.
+ *
+ * In plain words: calls that are still on their way when the user clicks Sign out must not turn it into "session ended"; the shared client looks at this mark. The mark is memory only and the next sign-in clears it.
+ *
+ * @story US-LGN04-007
+ * @defect DEF-LGN-002
+ */
+export function markSigningOut(): void {
+  signingOut = true;
+}
+
+/**
+ * Tell whether the user chose to sign out.
+ *
+ * @returns True between the sign-out click and the next sign-in
+ * @defect DEF-LGN-002
+ */
+export function isSigningOut(): boolean {
+  return signingOut;
 }
