@@ -33,7 +33,7 @@ class TestDataSets:
     def test_codes_are_unique_and_in_range(self):
         codes = [u["code"] for s in DATA["sets"].values() for u in s["users"]]
         assert len(codes) == len(set(codes)), "an employee code is used twice"
-        assert all(re.fullmatch(r"600\d\d", c) for c in codes), "codes must be 60001 to 60099"
+        assert all(re.fullmatch(r"490\d\d", c) for c in codes), "codes must be 49001 to 49099"
 
     def test_roles_and_companies_exist(self):
         for s in DATA["sets"].values():

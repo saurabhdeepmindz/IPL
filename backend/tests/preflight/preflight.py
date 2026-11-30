@@ -126,7 +126,7 @@ def checks() -> list[Check]:
         return Result("administrator account", False, f"10001 is {status} with {attempts} failed attempts", "python tests/preflight/preflight.py --fix")
 
     def demo(fix):
-        code, out = _sql("select count(*) from users where employee_code between '60000' and '60099'")
+        code, out = _sql("select count(*) from users where employee_code between '49000' and '49099'")
         n = int(out.strip() or -1) if code == 0 else -1
         ok = n in (0, DEMO_COUNT)
         return Result("demo data", ok, f"{n} demo accounts (0 or {DEMO_COUNT} is a clean state)", "uv run --with pg8000 python tests/data/seed_test_data.py reset")
