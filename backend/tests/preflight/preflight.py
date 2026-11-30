@@ -10,7 +10,7 @@
 @defect         DEF-ENV-001, DEF-ENV-002, DEF-ENV-003, DEF-ENV-004
 
 Usage (from backend/):  python tests/preflight/preflight.py [--fix]
-  --fix  unlocks the privileged account (10001) when it is locked; nothing else is changed.
+  --fix  unlocks the privileged account (10001) when it is locked and removes the test users that earlier runs left behind when they pass the limit; nothing else is changed.
 Environment: AMS_API_URL, AUTH_API_URL, MAIL_TRAP_URL (defaults as in tests/api/conftest.py); the database and Redis are reached through their Docker containers.
 Standard library only.
 """
@@ -29,6 +29,7 @@ PG = os.environ.get("PREFLIGHT_PG_CONTAINER", "backend-postgres-1")
 REDIS = os.environ.get("PREFLIGHT_REDIS_CONTAINER", "backend-redis-1")
 ADMIN = "10001"
 DEMO_COUNT = 16
+LEFTOVER_LIMIT = 200
 
 
 @dataclass
@@ -131,8 +132,19 @@ def checks() -> list[Check]:
         ok = n in (0, DEMO_COUNT)
         return Result("demo data", ok, f"{n} demo accounts (0 or {DEMO_COUNT} is a clean state)", "uv run --with pg8000 python tests/data/seed_test_data.py reset")
 
+    def leftovers(fix):
+        where = "employee_code ~ '^[0-9]{5}$' AND employee_code::int >= 40000 AND email LIKE '%@example.invalid'"
+        code, out = _sql(f"select count(*) from users where {where}")
+        n = int(out.strip() or -1) if code == 0 else -1
+        if 0 <= n <= LEFTOVER_LIMIT:
+            return Result("test leftovers", True, f"{n} test users left behind by earlier runs (limit {LEFTOVER_LIMIT})", "")
+        if fix and n > LEFTOVER_LIMIT:
+            run_code, run_out = _run(["uv", "run", "--with", "pg8000", "python", "tests/api/cleanup_test_users.py", "--apply"], timeout=120)
+            return Result("test leftovers", run_code == 0, f"{n} test users were left behind; cleaned by --fix" if run_code == 0 else run_out.strip()[-80:], "")
+        return Result("test leftovers", False, f"{n} test users left behind: the journeys draw codes from small ranges and begin to collide (409)", "python tests/preflight/preflight.py --fix")
+
     return [Check("docker", docker), Check("database", database), Check("redis", redis), Check("admin api", api("admin api", API)), Check("auth api", api("auth api", AUTH)),
-            Check("mail worker", worker), Check("mail trap", trap), Check("administrator account", admin), Check("demo data", demo)]
+            Check("mail worker", worker), Check("mail trap", trap), Check("administrator account", admin), Check("demo data", demo), Check("test leftovers", leftovers)]
 
 
 def report(results: list[Result]) -> int:
